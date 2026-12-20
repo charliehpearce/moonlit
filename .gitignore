@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+mobile/ios/
+mobile/android/
+.env*
+!.env.example
+*.log
+.DS_Store
+expo-env.d.ts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
