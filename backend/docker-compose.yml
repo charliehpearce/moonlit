@@ -1,0 +1,25 @@
+name: storybook
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: storybook
+      POSTGRES_PASSWORD: local_dev
+      POSTGRES_DB: storybook
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "storybook"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres_data:

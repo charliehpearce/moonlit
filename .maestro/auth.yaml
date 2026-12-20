@@ -1,0 +1,80 @@
+appId: host.exp.Exponent
+---
+- runFlow: open.yaml
+- extendedWaitUntil:
+    visible: "Local test accounts only"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Sign out"
+    commands:
+      - tapOn: "Sign out"
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Sign in"
+      - assertVisible: "Enter your email address."
+- tapOn: "Register"
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "Story12345"
+- tapOn: "Create account"
+- runFlow: dismiss-password.yaml
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "Your account"
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "${EMAIL}"
+- runFlow: open.yaml
+- extendedWaitUntil:
+    visible: "Your account"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: synced-account
+    timeout: 15000
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "Welcome back"
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "incorrect"
+- pressKey: Enter
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "Unable to continue.*"
+- tapOn: "Forgot password.*"
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "If the account exists.*"
+- runScript: reset.js
+- tapOn:
+    id: password
+- eraseText
+- inputText: "Changed12345"
+- pressKey: Enter
+- tapOn: "Sign in"
+- runFlow: dismiss-password.yaml
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "Your account"
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "${EMAIL}"
+- extendedWaitUntil:
+    visible:
+      id: synced-account
+    timeout: 15000
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    timeout: 30000
+    visible: "Welcome back"

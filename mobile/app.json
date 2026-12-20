@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Storybook",
+    "slug": "storybook",
+    "scheme": "storybook",
+    "platforms": ["ios", "android"],
+    "plugins": ["expo-router"],
+    "userInterfaceStyle": "light"
+  }
+}
