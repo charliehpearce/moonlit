@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moonlit · Read along</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2547}a:hover{color:#3B4380}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F7F5FC; font-family: Inter, system-ui, sans-serif; color: #1F2547">
+
+  <div style="padding: 52px 20px 0; display: flex; align-items: center; justify-content: space-between">
+    <a href="Moonlit-Player.dc.html" aria-label="Back to player" style="width: 44px; height: 44px; border-radius: 50%; background: #E9E7F4; color: #1F2547; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="display: flex; background: #E9E7F4; border-radius: 999px; padding: 4px">
+      <a href="Moonlit-Player.dc.html" style="padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #4A4F75; text-decoration: none">Listen</a>
+      <span style="padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #1F2547; color: #FFF4D6">Read along</span>
+    </div>
+    <button aria-label="Text settings" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #E9E7F4; color: #1F2547; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600">Aa</button>
+  </div>
+
+  <div style="padding: 26px 24px 0">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5A5F82">Chapter 3</p>
+    <h1 style="margin: 8px 0 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.15">The Hill Above the Harbour</h1>
+  </div>
+
+  <div style="padding: 18px 24px 0; font-family: Fraunces, Georgia, serif; font-size: 18px; line-height: 1.65; display: flex; flex-direction: column; gap: 14px">
+    <p style="margin: 0">The fox waited until the harbour lights had all gone out, one by one, like someone blowing out birthday candles. Only then did she climb the hill.</p>
+    <p style="margin: 0">The moon was lower than she had ever seen it, resting on the old pine as if it had grown tired on its way across the sky. <span style="background: #FFE7B0; border-radius: 4px; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone">"Excuse me," said the fox, very politely, "I wonder if I might borrow you. Only until morning."</span> <span style="color: #6A6E93">The moon said nothing, which the fox decided was a yes.</span></p>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(rgba(247,245,252,0), #F7F5FC 45%)"></div>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 28px; background: #1F2547; color: #FFF4D6; border-radius: 22px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+    <button aria-label="Pause" style="flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #FFF4D6; color: #1F2547; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+      <div style="display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums"><span style="font-weight: 600">[Your name] is reading</span><span style="color: #C9CCE6">12:48 / 26:10</span></div>
+      <div style="height: 4px; border-radius: 4px; background: #3B4380"><div style="width: 49%; height: 4px; border-radius: 4px; background: #E3AE4A"></div></div>
+    </div>
+    <button aria-label="Playback speed" style="flex: none; height: 44px; min-width: 44px; border: 0; border-radius: 12px; background: #2E356A; color: #FFF4D6; font-family: inherit; font-size: 13px; font-weight: 600">1.0×</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

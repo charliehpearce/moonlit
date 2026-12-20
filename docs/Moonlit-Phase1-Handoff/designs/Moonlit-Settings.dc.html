@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moonlit · Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2547}a:hover{color:#3B4380}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; position: relative; overflow: hidden; background: #ECEAF6; font-family: Inter, system-ui, sans-serif; color: #1F2547">
+
+  <div style="position: relative; height: 220px">
+    <svg aria-hidden="true" width="390" height="220" viewBox="0 0 390 220" style="position: absolute; inset: 0">
+      <defs><linearGradient id="stgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9AEDB"></stop><stop offset="1" stop-color="#DCDAF0"></stop></linearGradient></defs>
+      <rect width="390" height="220" fill="url(#stgsky)"></rect>
+      <g fill="#FFFFFF"><circle cx="210" cy="40" r="1.2"></circle><circle cx="250" cy="120" r="1.1"></circle><circle cx="360" cy="40" r="1.3"></circle></g>
+      <circle cx="318" cy="118" r="34" fill="#FFF6DD" opacity="0.35"></circle><circle cx="318" cy="118" r="22" fill="#FFF4D6"></circle>
+      <path d="M0 170 C80 148 160 156 240 166 C300 174 350 158 390 160 L390 220 L0 220Z" fill="#9097C9"></path>
+      <path d="M0 196 C100 182 200 190 290 198 C340 202 370 194 390 194 L390 220 L0 220Z" fill="#ECEAF6"></path>
+    </svg>
+    <div style="position: absolute; top: 52px; left: 20px">
+      <a href="Main.dc.html" aria-label="Back to tonight" style="width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    </div>
+    <h1 style="position: absolute; top: 110px; left: 24px; margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 34px">Settings</h1>
+  </div>
+
+  <div style="position: relative; margin: -30px 20px 0; background: #1F2547; color: #FFF4D6; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+    <span style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #FFF4D6; color: #1F2547; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"></path></svg></span>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 16px">Your library</span>
+      <span style="font-size: 13px; color: #C9CCE6">4 stories · almost 3 hours of [Your name]</span>
+    </div>
+  </div>
+
+  <div style="padding: 0 20px">
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="4">
+      <div>
+        <p style="margin: 22px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5A5F82">{{ sec.title }}</p>
+        <div style="background: #FBFAFE; border-radius: 20px; padding: 0 14px">
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="2">
+            <div style="{{ r.rowStyle }}">
+              <span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E4E2F3; color: #1F2547; display: flex; align-items: center; justify-content: center">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></span>
+              <span style="flex: 1; font-size: 15px">{{ r.label }}</span>
+              <sc-if value="{{ r.isSwitch }}" hint-placeholder-val="{{ false }}">
+                <button role="switch" aria-checked="{{ r.checked }}" aria-label="{{ r.label }}" onClick="{{ r.toggle }}" style="{{ r.switchStyle }}"><span style="width: 26px; height: 26px; border-radius: 50%; background: #FFF4D6"></span></button>
+              </sc-if>
+              <sc-if value="{{ r.isValue }}" hint-placeholder-val="{{ true }}">
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #5A5F82">{{ r.value }}
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <p style="margin: 26px 0 0; text-align: center; font-family: Fraunces, Georgia, serif; font-size: 14px; color: #5A5F82"><br></p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { fade: true, highlight: true, nudge: true, gn: true }; }
+  renderVals() {
+    const s = this.state;
+    const sw = (key, label, icon) => ({ label, icon, isSwitch: true, isValue: false, checked: s[key] ? 'true' : 'false',
+      toggle: () => this.setState({ [key]: !s[key] }),
+      switchStyle: 'flex: none; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 3px; cursor: pointer; display: flex; justify-content: ' + (s[key] ? 'flex-end' : 'flex-start') + '; background: ' + (s[key] ? '#1F2547' : '#A9ACCB') });
+    const val = (label, value, icon) => ({ label, value, icon, isSwitch: false, isValue: true });
+    const I = {
+      speed: 'M5 17a8 8 0 1 1 14 0M12 13l4-4',
+      moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+      fade: 'M3 12h3l2-5 3 10 3-7 2 4h5',
+      text: 'M4 18l5-12 5 12M6 14h6M15 18l3-7 3 7M16 16h4',
+      mark: 'M4 20h16M7 16l9-9 3 3-9 9H7z',
+      bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+      heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+      dl: 'M12 4v11M7 10l5 5 5-5M5 20h14'
+    };
+    const raw = [
+      { title: 'Listening', rows: [val('Playback speed', '1.0×', I.speed), val('Sleep timer', '30 min', I.moon), sw('fade', 'Fade out at the end', I.fade)] },
+      { title: 'Reading', rows: [val('Text size', 'Medium', I.text), sw('highlight', 'Highlight as I listen', I.mark)] },
+      { title: 'Bedtime', rows: [sw('nudge', 'Nudge me at 22:30', I.bell), sw('gn', 'Goodnight note at the end', I.heart)] },
+      { title: 'Storage', rows: [val('Downloads', '180 MB', I.dl)] }
+    ];
+    const sections = raw.map((sec) => ({ title: sec.title, rows: sec.rows.map((r, i) => ({ ...r,
+      rowStyle: 'height: 54px; display: flex; align-items: center; gap: 12px; ' + (i < sec.rows.length - 1 ? 'border-bottom: 1px solid #ECEAF6' : '') })) }));
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>

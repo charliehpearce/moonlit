@@ -1,0 +1,47 @@
+{
+  "narrator": "[Your name]",
+  "stories": [
+    {
+      "id": "fox-moon",
+      "title": "The Fox Who Borrowed the Moon",
+      "blurb": "A polite little fox climbs the hill above the harbour to ask the moon for a favour: could she borrow it, only until morning?",
+      "tags": ["Bedtime", "Gentle", "Animals"],
+      "heroImage": "images/story-fox-moon-hero.webp",
+      "playerImage": "images/story-fox-moon-player.webp",
+      "coverImage": "images/story-fox-moon-cover.webp",
+      "chapters": [
+        {
+          "id": "fox-moon-03",
+          "number": 3,
+          "title": "The Hill Above the Harbour",
+          "audioUrl": "audio/fox-moon-03.mp3",
+          "durationSec": 1570,
+          "transcript": [
+            { "start": 0.0, "end": 6.4, "paragraph": 1, "text": "The fox waited until the harbour lights had all gone out, one by one, like someone blowing out birthday candles." },
+            { "start": 6.4, "end": 9.1, "paragraph": 1, "text": "Only then did she climb the hill." },
+            { "start": 10.2, "end": 17.8, "paragraph": 2, "text": "The moon was lower than she had ever seen it, resting on the old pine as if it had grown tired on its way across the sky." },
+            { "start": 17.8, "end": 24.5, "paragraph": 2, "text": "\"Excuse me,\" said the fox, very politely, \"I wonder if I might borrow you. Only until morning.\"" },
+            { "start": 24.5, "end": 28.0, "paragraph": 2, "text": "The moon said nothing, which the fox decided was a yes." }
+          ]
+        }
+      ]
+    }
+  ],
+  "progress": {
+    "storyId": "fox-moon",
+    "chapterId": "fox-moon-03",
+    "positionSec": 768,
+    "heardChapterIds": ["fox-moon-01", "fox-moon-02"],
+    "saved": false,
+    "updatedAt": "2026-12-20T21:40:00Z"
+  },
+  "settings": {
+    "speed": 1.0,
+    "sleepDefault": 30,
+    "fadeOut": true,
+    "textSize": "medium",
+    "highlight": true,
+    "bedtimeNudge": true,
+    "goodnightNote": true
+  }
+}
