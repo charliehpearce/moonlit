@@ -1,1 +1,1 @@
-export { default } from '../components/screens/account';
+export { default } from '../components/screens/Home';

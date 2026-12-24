@@ -1,0 +1,378 @@
+{
+  "narrator": "Charlie",
+  "homeImage": "images/home.webp",
+  "settingsImage": "images/settings.webp",
+  "goodnightImage": "images/goodnight.webp",
+  "stories": [
+    {
+      "id": "fox-moon",
+      "title": "The Fox Who Borrowed the Moon",
+      "blurb": "A polite little fox climbs the hill above the harbour to ask the moon for a favour: could she borrow it, only until morning?",
+      "tags": [
+        "Bedtime",
+        "Gentle",
+        "Animals"
+      ],
+      "heroImage": "images/fox.webp",
+      "coverImage": "images/fox.webp",
+      "playerImage": "images/fox-player.webp",
+      "chapters": [
+        {
+          "id": "fox-moon-01",
+          "number": 1,
+          "title": "A Small Favour",
+          "durationSec": 360,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "The fox had never asked the moon for anything before."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "Tonight, though, she needed a little light to guide a friend home."
+            }
+          ]
+        },
+        {
+          "id": "fox-moon-02",
+          "number": 2,
+          "title": "At the Water’s Edge",
+          "durationSec": 420,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "At the harbour wall, the fox dipped one paw into the moon’s reflection."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "Silver ripples slipped between her toes and vanished beneath the boats."
+            }
+          ]
+        },
+        {
+          "id": "fox-moon-03",
+          "number": 3,
+          "title": "The Hill Above the Harbour",
+          "durationSec": 1570,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0.0,
+              "end": 6.4,
+              "paragraph": 1,
+              "text": "The fox waited until the harbour lights had all gone out, one by one, like someone blowing out birthday candles."
+            },
+            {
+              "start": 6.4,
+              "end": 9.1,
+              "paragraph": 1,
+              "text": "Only then did she climb the hill."
+            },
+            {
+              "start": 10.2,
+              "end": 17.8,
+              "paragraph": 2,
+              "text": "The moon was lower than she had ever seen it, resting on the old pine as if it had grown tired on its way across the sky."
+            },
+            {
+              "start": 17.8,
+              "end": 24.5,
+              "paragraph": 2,
+              "text": "\"Excuse me,\" said the fox, very politely, \"I wonder if I might borrow you. Only until morning.\""
+            },
+            {
+              "start": 24.5,
+              "end": 28.0,
+              "paragraph": 2,
+              "text": "The moon said nothing, which the fox decided was a yes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lighthouse",
+      "title": "The Lighthouse Keeper’s Cat",
+      "blurb": "A cat named Fathom keeps the lamp lit while the old keeper sleeps. One foggy night, a little ship needs her help to find the harbour. But first she must climb all ninety-nine steps to the lamp room.",
+      "tags": [
+        "Bedtime",
+        "Seaside",
+        "Cosy"
+      ],
+      "heroImage": "images/lighthouse.webp",
+      "coverImage": "images/lighthouse.webp",
+      "playerImage": "images/lighthouse.webp",
+      "chapters": [
+        {
+          "id": "lighthouse-01",
+          "number": 1,
+          "title": "The Light at the End of the Pier",
+          "durationSec": 520,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "At the very end of the pier, where the planks gave way to open water, a small red door stood ajar."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "A black tail disappeared through it just as the first star came out."
+            }
+          ]
+        },
+        {
+          "id": "lighthouse-02",
+          "number": 2,
+          "title": "A Cat Called Fathom",
+          "durationSec": 525,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "The keeper had named her Fathom because she liked to measure the depth of things."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "Every evening she lowered a paw into his slipper before settling down inside it."
+            }
+          ]
+        },
+        {
+          "id": "lighthouse-03",
+          "number": 3,
+          "title": "Fog",
+          "durationSec": 460,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "A cloud came down to drink from the sea, and forgot to go home."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "By midnight it had tucked the whole harbour into a blanket of fog."
+            }
+          ]
+        },
+        {
+          "id": "lighthouse-04",
+          "number": 4,
+          "title": "The Ship With No Name",
+          "durationSec": 510,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "From somewhere beyond the breakwater came a sound as small as a kitten’s sneeze."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "Fathom pressed her nose to the lighthouse glass and listened."
+            }
+          ]
+        },
+        {
+          "id": "lighthouse-05",
+          "number": 5,
+          "title": "Morning, Finally",
+          "durationSec": 505,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "When the keeper woke, a little blue ship was tied up at the pier."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "Fathom, who knew all about it, was sound asleep in his slipper."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "The Lantern Bridge",
+      "blurb": "Each evening a lantern wakes up on the bridge and waits for the last traveller to come home.",
+      "tags": [
+        "Bedtime",
+        "Magic"
+      ],
+      "heroImage": "images/bridge.webp",
+      "coverImage": "images/bridge.webp",
+      "playerImage": "images/bridge.webp",
+      "chapters": [
+        {
+          "id": "bridge-01",
+          "number": 1,
+          "title": "The Crossing",
+          "durationSec": 500,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "There was one rule on the lantern bridge."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "If you crossed after sunset, you had to leave a little light behind."
+            }
+          ]
+        },
+        {
+          "id": "bridge-02",
+          "number": 2,
+          "title": "A Paper Star",
+          "durationSec": 520,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "In the pocket of her coat, Nell found a star folded from a scrap of yellow paper."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "She opened one point and a warm glow slipped out."
+            }
+          ]
+        },
+        {
+          "id": "bridge-03",
+          "number": 3,
+          "title": "Home",
+          "durationSec": 540,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "From the far bank the bridge looked like a string of pearls."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "Nell counted them all the way home."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "title": "A Map of Small Hours",
+      "blurb": "A small boat sails by starlight, charting the quiet spaces between one day and the next.",
+      "tags": [
+        "Bedtime",
+        "Sea"
+      ],
+      "heroImage": "images/map.webp",
+      "coverImage": "images/map.webp",
+      "playerImage": "images/map.webp",
+      "chapters": [
+        {
+          "id": "map-01",
+          "number": 1,
+          "title": "North",
+          "durationSec": 1200,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "On the back of the map, in very small writing, someone had drawn an arrow."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "It pointed straight at the quietest star in the sky."
+            }
+          ]
+        },
+        {
+          "id": "map-02",
+          "number": 2,
+          "title": "The Little Boat",
+          "durationSec": 1400,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "The little boat had a sail the colour of a bedsheet drying in the sun."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "It filled with the gentlest breath of wind and lifted them away."
+            }
+          ]
+        },
+        {
+          "id": "map-03",
+          "number": 3,
+          "title": "Moored",
+          "durationSec": 1300,
+          "audioUrl": null,
+          "transcript": [
+            {
+              "start": 0,
+              "end": 6,
+              "paragraph": 1,
+              "text": "By the time they found the cove, even the gulls were dreaming."
+            },
+            {
+              "start": 6,
+              "end": 12,
+              "paragraph": 1,
+              "text": "They tied the boat to a silver ring and let the tide rock them to sleep."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

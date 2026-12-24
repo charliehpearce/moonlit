@@ -4,6 +4,7 @@ import {
   connectAuthEmulator,
   getReactNativePersistence,
   initializeAuth,
+  getAuth,
 } from 'firebase/auth';
 
 const projectId = process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID;
@@ -15,14 +16,24 @@ if (!local && !(projectId && apiKey && appId)) {
   throw new Error('Set all three Firebase values in mobile/.env');
 }
 
-const app = initializeApp(local
-  ? { apiKey: 'demo-key', projectId: 'demo-storybook', appId: 'demo-storybook' }
-  : { apiKey, projectId, appId });
+const app = initializeApp(
+  local
+    ? { apiKey: 'demo-key', projectId: 'demo-storybook', appId: 'demo-storybook' }
+    : { apiKey, projectId, appId }
+);
 
-export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
-
-if (local) {
+function createAuth() {
+  try {
+    return initializeAuth(app, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    });
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'auth/already-initialized')
+      return getAuth(app);
+    throw error;
+  }
+}
+export const auth = createAuth();
+if (local && !auth.emulatorConfig) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099');
 }

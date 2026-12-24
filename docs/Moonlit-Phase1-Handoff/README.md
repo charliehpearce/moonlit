@@ -1,14 +1,14 @@
 # Moonlit — Phase 1 handoff
 
-A private bedtime audiobook app in which every story is read in one person's cloned voice. Phase 1 is a working prototype of six screens: Home, Story & chapters, Now playing, Read along, Goodnight and Settings.
+A private bedtime audiobook app with manually supplied MP3s and story illustrations in private object storage. Phase 1 is a working prototype of six screens: Home, Story & chapters, Now playing, Read along, Goodnight and Settings.
 
 ## Start here
 
-1. Read `PRD.md`: scope, screen-by-screen requirements, data model, acceptance criteria and open questions.
-2. Look at `screens/`, one PNG per screen at 390 pt wide. These are the visual source of truth.
+1. Read `PRD.md`: scope, screen-by-screen requirements, data model, acceptance criteria and publishing guidance.
+2. Look at `screens/`, one PNG per screen at 390 pt wide. The Expo implementation targets iPhone 15 Pro at 393 × 852 points.
 3. Use `tokens.css` / `design-tokens.json` for colours, fonts and radii.
 4. Generate the illustrations with `image-prompts.md`. The drawings in the screenshots are placeholders: don't rebuild them as SVG.
-5. Use `content/sample-story.json` as the shape for the story manifest and seed data.
+5. Use [the publishable sample](../../sample/library.json) and [publishing instructions](../../backend/DECISIONS.md). The handoff JSON illustrates a single chapter and sample progress.
 
 ## Folder
 

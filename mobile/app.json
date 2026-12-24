@@ -1,10 +1,26 @@
 {
   "expo": {
-    "name": "Storybook",
+    "name": "Moonlit",
     "slug": "storybook",
     "scheme": "storybook",
     "platforms": ["ios", "android"],
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false }],
+      "expo-notifications"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.opal.moonlit",
+      "infoPlist": { "UIBackgroundModes": ["audio"] }
+    },
+    "android": {
+      "package": "com.opal.moonlit",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
+    },
     "userInterfaceStyle": "light"
   }
 }

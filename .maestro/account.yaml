@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible: "Your shelf"
+    timeout: 30000
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Sign out"
+    direction: DOWN
+- assertVisible: "Your account"

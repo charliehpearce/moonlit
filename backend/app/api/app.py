@@ -11,6 +11,7 @@ from app.config.settings import settings
 from app.infrastructure.database.instance import engine
 from app.modules.accounts.dependencies import initialize_firebase
 from app.modules.accounts.routes import router
+from app.modules.library.routes import router as library_router
 
 
 @asynccontextmanager
@@ -32,6 +33,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Storybook", lifespan=lifespan)
 app.include_router(router)
+app.include_router(library_router)
 
 
 @app.get("/health")
@@ -43,7 +45,12 @@ async def health():
 async def ready():
     try:
         async with engine.connect() as conn:
-            await conn.execute(text("SELECT id FROM accounts LIMIT 0"))
+            await conn.execute(
+                text(
+                    "SELECT listening_state, libraries.catalog, library_editions.catalog "
+                    "FROM accounts CROSS JOIN libraries CROSS JOIN library_editions LIMIT 0"
+                )
+            )
         await app.state.cache.ping()
     except (SQLAlchemyError, RedisError, OSError) as exc:
         raise HTTPException(503, "Storage unavailable") from exc

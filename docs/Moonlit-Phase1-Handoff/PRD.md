@@ -6,24 +6,24 @@ Dec 20, 2026 · @Charlie Pearce
 
 Phase 1 delivers a working prototype of Moonlit’s core bedtime loop: pick a story, listen, read along, fall asleep, and pick up where you left off.
 
-Moonlit is a private bedtime audiobook app. Every story is narrated in \[Your name\]’s cloned voice, and it is built as a gift for one listener. The design language is “Moonlit”: soft lavender and navy, painted night scenes, and a storybook serif.
+Moonlit is a private bedtime audiobook app. Each listener receives a private edition with manually supplied MP3 narration and story artwork. The design language is “Moonlit”: soft lavender and navy, painted night scenes, and a storybook serif.
 
-- **Reference viewport:** 390 × 844 (iPhone 14/15 size).
+- **Reference viewport:** 393 × 852 pt (iPhone 15 Pro).
 - **Source of truth:** the six “A — Phase One” screens on the design canvas, included in the handoff zip as screenshots and source files.
 - **Illustrations:** generated with an AI image model as raster images. The SVG drawings in the mockups are placeholders for composition only, not assets to rebuild.
 
 ## Scope
 
-Phase 1 is six screens and real audio playback. Everything social, commercial or voice-cloning related waits for a later phase.
+Phase 1 is six screens and real audio playback. Social and commercial features wait for later phases.
 
 | In Phase 1                                                           | Later phases                                    |
 | -------------------------------------------------------------------- | ----------------------------------------------- |
 | Home, Story & chapters, Now playing, Read along, Goodnight, Settings | Onboarding (welcome, voice note, bedtime setup) |
-| Playback of pre-generated audio files, with chapters                 | Voice notes inbox                               |
+| Playback of manually supplied MP3 files, with chapters                 | Voice notes inbox                               |
 | Read-along text synced to audio, sentence by sentence                | Full shelf screen with filters and search       |
 | Sleep timer with fade-out and the Goodnight screen                   | Story packs store, checkout and payments        |
-| Progress saved on the device: position, chapters heard               | In-app voice cloning and story generation       |
-| Settings saved on the device                                         | Accounts, cloud sync, push notifications        |
+| Progress saved on the device: position, chapters heard               | Story authoring tools       |
+| Settings saved on the device                                         | Public accounts and push notifications        |
 
 **Entry points to hide in Phase 1:** on Home, the Notes button, the “Find new stories” link and “See all” lead to later-phase screens. Hide them, or show a non-interactive “Coming soon” state.
 
@@ -123,7 +123,7 @@ Match the mockups for colour, type, spacing and layout. Replace every illustrate
 
 ### Illustrations (AI-generated)
 
-Use an image model (for example Midjourney, DALL·E or Ideogram) instead of hand-built SVG. Generate at 3× and export WebP.
+Use an image model (for example Midjourney, DALL·E or Ideogram) instead of hand-built SVG. Use WebP. Asset dimensions below are advisory.
 
 - **Style prompt, reused for every image:** “soft painted storybook illustration, gentle gouache texture, calm night palette of periwinkle, lavender and deep navy with warm cream moonlight and small gold window lights, rolling hills, simple rounded shapes, no text, no people’s faces, cosy and quiet”.
 - **Blend rule:** each image’s bottom edge must melt into the page colour behind it: #ECEAF6 under Home and Settings headers, #2A3060 under the story hero. Ask for a plain ground in the bottom third, then add a short CSS gradient on top to make the join seamless.
@@ -131,44 +131,45 @@ Use an image model (for example Midjourney, DALL·E or Ideogram) instead of hand
 
 | Image                                                         | Size (pt)             | Where                                 |
 | ------------------------------------------------------------- | --------------------- | ------------------------------------- |
-| Home header: hills, little house, moon on the right           | 390 × 300             | Home                                  |
-| Settings header: hills and moon, quieter                      | 390 × 220             | Settings                              |
-| Story hero, one per story                                     | 390 × 620             | Story & chapters (cropped for covers) |
-| Player art, one per story: big moon, story’s main character   | 390 × 400             | Now playing                           |
-| Goodnight sky: stars, crescent moon, dark hills at the bottom | 390 × 844             | Goodnight                             |
+| Home header: hills, little house, moon on the right           | 393 × 300             | Home                                  |
+| Settings header: hills and moon, quieter                      | 393 × 220             | Settings                              |
+| Story hero, one per story                                     | 393 × 620             | Story & chapters (cropped for covers) |
+| Player art, one per story: big moon, story’s main character   | 393 × 400             | Now playing                           |
+| Goodnight sky: stars, crescent moon, dark hills at the bottom | 393 × 852             | Goodnight                             |
 | Story cover, cropped from the hero                            | 140 × 176 and 72 × 72 | Shelf cards, Continue card            |
 
 The zip includes a ready-to-paste prompt for each image.
 
 ## Content, data and audio
 
-Phase 1 ships with a fixed set of stories bundled as static files. Audio is generated outside the app, ahead of time; nothing is generated live.
+The Expo app opens the signed-in listener’s edition after Firebase authentication. A shared base story can have different narration, timings and images for each customer. PostgreSQL stores the published catalog, ordered chapters, sentence timing, settings, bookmarks and listening progress. Device copies support offline use and sync on reconnect. All binary media belongs in a private GCS bucket behind a provider-independent object store interface.
 
-### Audio pipeline (outside the app)
+### Publishing and listening
 
-1. Write or pick each story and split it into chapters.
-2. Generate each chapter as audio with \[Your name\]’s cloned voice in a voice-cloning TTS tool (vendor to decide). Export MP3 or AAC.
-3. Get sentence timestamps from the TTS tool’s alignment output, or run forced alignment on the finished audio.
-4. Save each chapter as an audio file plus a transcript JSON, and add both to the story manifest.
+1. Prepare a base manifest. Supply finished MP3 files, artwork, chapter durations and optional timed sentences as per-customer overrides. The app and backend never synthesize audio.
+2. Publish artwork and MP3s together under immutable customer and story object keys. Store keys in PostgreSQL. Missing narration is allowed for reading previews.
+3. The authenticated API signs one-hour GET URLs only for objects in the current listener’s published edition. The device downloads directly from storage. Stream audio immediately and download a complete copy in the background. Prefer the device cache on replay. Cache images by stable key. Renew expired links when online.
+4. A missing track shows an unavailable state with access to Read along. Cached chapters remain playable offline until the OS clears their cache.
 
 ### Data model
 
 ```
-Story     { id, title, blurb, tags[], narrator, heroImage, playerImage, coverImage, chapters[] }
-Chapter   { id, number, title, audioUrl, durationSec, transcript[] }
+Library   { narrator, homeImage, settingsImage, goodnightImage, goodnightAudio?, stories[] }
+Story     { id, title, blurb, tags[], heroImage, playerImage, coverImage, chapters[] }
+Chapter   { id, number, title, audioUrl (object key or null), durationSec, transcript[] }
 Sentence  { start, end, text, paragraph }      // seconds; paragraph groups sentences
 Progress  { storyId, chapterId, positionSec, heardChapterIds[], saved, updatedAt }
 Settings  { speed, sleepDefault, fadeOut, textSize, highlight, bedtimeNudge, goodnightNote }
 ```
 
 - A chapter counts as heard once it plays past 95%.
-- Progress saves every 5 s while playing, and on pause, chapter change, timer end and app close. Store it on the device (localStorage or AsyncStorage).
+- Progress saves every 5 s while playing, and on pause, chapter change, timer end and app close. Write through AsyncStorage and sync to PostgreSQL.
 - The stories, chapter titles and blurbs in the mockups are placeholders. They can serve as seed data until the real stories are ready.
 - “\[Your name\]” is a placeholder for the narrator’s name. Keep it in one config value so it can be changed in one place.
 
 ## Acceptance criteria
 
-Phase 1 is done when every item below works on a real phone at 390 × 844 and still lays out correctly at 375 and 430 px wide.
+Phase 1 is done when every item below works on a real phone at 393 × 852 and still lays out correctly at 375 and 430 px wide.
 
 - [ ] From Home, Play on the Continue card starts audio within 1 s and opens Now playing.
 - [ ] Scrubbing, −15 s / +30 s, previous / next chapter and speed all work, and the time labels stay correct.
@@ -191,7 +192,3 @@ Phase 1 is done when every item below works on a real phone at 390 × 844 and st
 | design-tokens.json, tokens.css | Colours, fonts, radii                                                                       |
 | image-prompts.md               | One prompt per AI image, with size and blend colour                                         |
 | content/sample-story.json      | One example story in the data model above                                                   |
-
-## Open questions
-
-- **Offline:** should all audio be bundled in the app, or downloaded on first open? - yes should support downbloading mp3s to media

@@ -2,12 +2,13 @@ appId: host.exp.Exponent
 ---
 - runFlow: open.yaml
 - extendedWaitUntil:
-    visible: "Local test accounts only"
+    visible: "Local test accounts only|Your shelf"
     timeout: 60000
 - runFlow:
     when:
-      visible: "Sign out"
+      visible: "Your shelf"
     commands:
+      - runFlow: account.yaml
       - tapOn: "Sign out"
 - retry:
     maxRetries: 3
@@ -21,18 +22,15 @@ appId: host.exp.Exponent
 - tapOn:
     id: password
 - inputText: "Story12345"
+- pressKey: Enter
 - tapOn: "Create account"
 - runFlow: dismiss-password.yaml
-- extendedWaitUntil:
-    timeout: 30000
-    visible: "Your account"
+- runFlow: account.yaml
 - extendedWaitUntil:
     timeout: 30000
     visible: "${EMAIL}"
 - runFlow: open.yaml
-- extendedWaitUntil:
-    visible: "Your account"
-    timeout: 30000
+- runFlow: account.yaml
 - extendedWaitUntil:
     visible:
       id: synced-account
@@ -64,9 +62,7 @@ appId: host.exp.Exponent
 - pressKey: Enter
 - tapOn: "Sign in"
 - runFlow: dismiss-password.yaml
-- extendedWaitUntil:
-    timeout: 30000
-    visible: "Your account"
+- runFlow: account.yaml
 - extendedWaitUntil:
     timeout: 30000
     visible: "${EMAIL}"

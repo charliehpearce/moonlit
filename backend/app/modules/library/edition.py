@@ -1,0 +1,49 @@
+"""Overlay the customer's finished media and timing on a shared base manifest."""
+
+from pydantic import Field
+
+from .catalog import Catalog, Record, Sentence
+
+
+class ChapterOverrides(Record):
+    audioUrl: str | None = None
+    durationSec: float | None = None
+    transcript: list[Sentence] | None = None
+
+
+class StoryOverrides(Record):
+    heroImage: str | None = None
+    coverImage: str | None = None
+    playerImage: str | None = None
+    chapters: dict[str, ChapterOverrides] = Field(default_factory=dict)
+
+
+class Overrides(Record):
+    narrator: str | None = None
+    homeImage: str | None = None
+    settingsImage: str | None = None
+    goodnightImage: str | None = None
+    goodnightAudio: str | None = None
+    stories: dict[str, StoryOverrides] = Field(default_factory=dict)
+
+    def apply(self, base: Catalog) -> Catalog:
+        data = base.model_dump()
+        data.update(self.model_dump(exclude_unset=True, exclude={"stories"}))
+        updates = self.stories.copy()
+        for story in data["stories"]:
+            change = updates.pop(story["id"], None)
+            if change is None:
+                continue
+            story.update(change.model_dump(exclude_unset=True, exclude={"chapters"}))
+            chapters = change.chapters.copy()
+            for chapter in story["chapters"]:
+                override = chapters.pop(chapter["id"], None)
+                if override:
+                    chapter.update(override.model_dump(exclude_unset=True))
+            if chapters:
+                raise ValueError(
+                    f"Unknown chapter IDs in {story['id']}: {list(chapters)}"
+                )
+        if updates:
+            raise ValueError(f"Unknown story IDs: {list(updates)}")
+        return Catalog.model_validate(data)

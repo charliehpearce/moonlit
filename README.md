@@ -1,6 +1,10 @@
-# Storybook
+# Moonlit
 
-Expo mobile app and FastAPI backend. Firebase handles sign-in. PostgreSQL stores
+Private bedtime stories for iPhone 15 Pro and Android. The Expo app reads a customer-specific library from FastAPI. PostgreSQL stores catalogs and listener state. Private GCS objects hold artwork and finished MP3s. Devices fetch them with signed URLs.
+
+Read [the decision log](docs/DECISIONS.md) and [publishing guide](backend/DECISIONS.md) for customer overrides and production setup. The four-story demo contains artwork and reading previews. Add finished MP3 files before testing narration. Use a native build to verify background controls and notifications.
+
+Firebase handles sign-in. PostgreSQL stores
 one account per Firebase project and user ID. Redis caches the account UUID for
 five minutes. Each request verifies the Firebase ID token before accessing Redis.
 
@@ -17,7 +21,8 @@ uv sync --locked
 cp -n .env.example .env
 docker compose up -d --wait
 uv run alembic upgrade head
-uv run --env-file .env uvicorn app.api.app:app --reload
+STORAGE_BACKEND=local uv run --env-file .env python -m app.modules.library.publish ../sample/library.json ../sample
+STORAGE_BACKEND=local uv run --env-file .env uvicorn app.api.app:app --reload --no-access-log
 ```
 
 **Terminal 2** — start the local Firebase Auth Emulator.
@@ -35,7 +40,7 @@ on the booted emulator first, then press `a`.
 bun start
 ```
 
-Register a test account. The email appears when the backend confirms the account.
+Register a test account. Open Settings and scroll to the account section to confirm sync or sign out.
 The Firebase terminal prints password reset links. Emulator accounts disappear
 on shutdown. PostgreSQL retains its data in a Docker volume. Stop the services
 with Ctrl+C in each terminal and `docker compose stop` from `backend/`.
@@ -70,7 +75,7 @@ for Firebase Admin on the server. Keep private credentials out of the mobile app
 
 ## Checks
 
-Run `bun run check` for ESLint and TypeScript and `bun run --cwd mobile export`
+Run `bun test mobile/lib` for playback and caching tests, `bun run check` for ESLint and TypeScript and `bun run --cwd mobile export`
 to bundle both platforms. For backend checks, keep the local services running.
 Run the database creation command once per PostgreSQL volume.
 
@@ -93,7 +98,7 @@ uv run ty check app tests
 
 ### iOS end-to-end test
 
-Keep the local API and emulators running and leave mobile environment variables unset.
+Publish the local demo catalog using Terminal 1 above. Keep the local API and emulators running and leave mobile environment variables unset.
 Use Maestro CLI and a dedicated iOS simulator. Run `bun start --localhost --port 8099`
 in place of the normal start command. Open the app once and dismiss Expo Go's
 developer menu. Set `SIMULATOR_UDID` to the ID from `xcrun simctl list devices booted`.
