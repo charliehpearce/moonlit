@@ -1,4 +1,6 @@
 import { Pressable, Text } from 'react-native';
+import { colors } from './theme';
+
 type ActionProps = {
   label: string;
   onPress: () => void;
@@ -13,14 +15,12 @@ export function Action({ label, onPress, secondary, disabled }: ActionProps) {
       accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
-      className={secondary ? 'py-3' : 'rounded-xl bg-accent py-4 active:opacity-80'}
+      className={secondary ? 'py-3' : 'rounded-xl py-4 active:opacity-80'}
+      style={secondary ? undefined : { backgroundColor: colors.button }}
     >
       <Text
-        className={
-          secondary
-            ? 'text-center font-semibold text-accent'
-            : 'text-center text-base font-semibold text-surface'
-        }
+        className="text-center text-base font-semibold"
+        style={{ color: secondary ? colors.ink : colors.night }}
       >
         {label}
       </Text>

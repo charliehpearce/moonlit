@@ -28,7 +28,7 @@ class LocalStore:
 
 
 def local_object(token: str) -> Path | None:
-    if settings.storage_backend != "local" or not settings.emulator:
+    if settings.storage_backend != "local":
         return None
     try:
         key = jwt.decode(

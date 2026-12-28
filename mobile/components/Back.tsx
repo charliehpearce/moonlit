@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { Circle, colors } from '@storybook-app/shared-ui';
-export default function Back({ dark = false, glass = false }: { dark?: boolean; glass?: boolean }) {
+export default function Back({ plain = false, glass = false }: { plain?: boolean; glass?: boolean }) {
   return (
     <Circle
       label="Back"
-      background={dark ? colors.shade : glass ? colors.glass : colors.chip}
+      background={plain ? colors.clear : glass ? colors.glass : colors.chip}
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
     >
-      <ChevronLeft color={dark ? colors.cream : colors.ink} />
+      <ChevronLeft color={plain ? colors.cream : colors.ink} />
     </Circle>
   );
 }

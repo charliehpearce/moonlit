@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import type { User } from 'firebase/auth';
+import type { User } from '@react-native-firebase/auth';
 import { Action } from '@storybook-app/shared-ui';
 import { syncAccount } from '../lib/account';
 export default function AccountStatus({ user, children }: { user: User; children: ReactNode }) {

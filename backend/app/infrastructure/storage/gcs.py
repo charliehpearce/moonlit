@@ -12,7 +12,7 @@ from app.config.settings import settings
 
 @cache
 def _bucket():
-    if not settings.gcs_bucket or settings.emulator:
+    if not settings.gcs_bucket:
         raise RuntimeError("Configure a private GCS bucket with live Firebase")
     credentials, project = google.auth.default(
         scopes=["https://www.googleapis.com/auth/cloud-platform"]

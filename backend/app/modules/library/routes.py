@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
+from app.api.middleware import signed_media_auth
 from app.config.settings import settings
 from app.infrastructure.database.instance import get_session
 from app.infrastructure.database.models import Account, Edition, Library
@@ -22,9 +23,7 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 
 
 def listener(uid: Annotated[str, Depends(current_uid)]) -> str:
-    if not settings.emulator and (
-        settings.listener_uid and uid != settings.listener_uid
-    ):
+    if settings.listener_uid and uid != settings.listener_uid:
         raise HTTPException(403, "Private library")
     return uid
 
@@ -35,7 +34,7 @@ Listener = Annotated[str, Depends(listener)]
 @router.get("/library")
 async def library(session: Session, uid: Listener) -> Catalog:
     edition = await session.get(Edition, (settings.firebase_project_id, uid))
-    if edition is None and settings.emulator and settings.storage_backend == "local":
+    if edition is None and settings.storage_backend == "local":
         edition = await session.get(Library, settings.firebase_project_id)
     if edition is None:
         raise HTTPException(404, "No published library")
@@ -58,6 +57,7 @@ async def media(
 
 
 @router.get("/demo-media/{token}", include_in_schema=False)
+@signed_media_auth
 def demo_media(token: str):
     path = local_object(token)
     if path is None:
@@ -88,7 +88,7 @@ async def save_state(session: Session, uid: Listener, state: Snapshot):
                 index_elements=[Account.project_id, Account.firebase_uid],
                 set_={"listening_state": data},
                 where=func.coalesce(Account.listening_state["updatedAt"].astext, "")
-                <= state.updatedAt,
+                <= state.updated_at,
             ).returning(Account.id)
         )
         if applied is None:

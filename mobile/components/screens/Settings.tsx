@@ -17,7 +17,7 @@ import { useMoonlit } from '../../hooks/useMoonlit';
 import { duration, minutes, sizes, speeds, timers } from '../../lib/format';
 import { downloadedBytes } from '../../lib/usePlayback';
 import { scheduleNudge } from '../../lib/nudge';
-import Artwork from '../Artwork';
+import WelcomeScene from '../WelcomeScene';
 import Back from '../Back';
 import ChoiceRow from '../settings/ChoiceRow';
 import SettingRow from '../settings/SettingRow';
@@ -54,7 +54,7 @@ export default function Settings() {
         })}
         scrollEventThrottle={16}
       >
-        <Artwork asset={library.settingsImage} height={220} blend={colors.paper} />
+        <WelcomeScene height={220} />
         <View style={{ position: 'absolute', top, left: 20, gap: 10 }}>
           <Back glass />
           <Label face="title" size={32}>
@@ -63,7 +63,7 @@ export default function Settings() {
         </View>
         <View style={{ marginHorizontal: 19, marginTop: -28 }}>
           <View
-            style={[row, { backgroundColor: colors.ink, padding: 13, gap: 13, borderRadius: 20 }]}
+            style={[row, { backgroundColor: colors.card, padding: 13, gap: 13, borderRadius: 20 }]}
           >
             <View
               style={[
@@ -71,7 +71,7 @@ export default function Settings() {
                 { width: 42, height: 42, borderRadius: 22, backgroundColor: colors.cream },
               ]}
             >
-              <AudioLines size={20} color={colors.ink} />
+              <AudioLines size={20} color={colors.night} />
             </View>
             <View style={{ gap: 2, flex: 1 }}>
               <Label face="title" size={16} color={colors.cream}>

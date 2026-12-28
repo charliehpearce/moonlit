@@ -1,8 +1,7 @@
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 
 from pydantic import (
-    BaseModel,
     ConfigDict,
     Field,
     NonNegativeFloat,
@@ -10,19 +9,21 @@ from pydantic import (
     model_validator,
 )
 
+from app.core.models import Record
 
-class SnapshotModel(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+class SnapshotModel(Record):
+    model_config = ConfigDict(strict=True)
 
 
 class Preferences(SnapshotModel):
     speed: float
-    sleepDefault: Literal[0, 15, 30, 45, "end"]
-    fadeOut: bool
-    textSize: Literal["small", "medium", "large"]
+    sleep_default: Literal[0, 15, 30, 45, "end"]
+    fade_out: bool
+    text_size: Literal["small", "medium", "large"]
     highlight: bool
-    bedtimeNudge: bool
-    goodnightNote: bool
+    bedtime_nudge: bool
+    goodnight_note: bool
 
     @field_validator("speed")
     @classmethod
@@ -33,14 +34,14 @@ class Preferences(SnapshotModel):
 
 
 class Progress(SnapshotModel):
-    storyId: str = Field(min_length=1)
-    chapterId: str = Field(min_length=1)
-    positionSec: NonNegativeFloat
-    heardChapterIds: list[str]
+    story_id: str
+    chapter_id: str
+    position_sec: NonNegativeFloat
+    heard_chapter_ids: list[str]
     saved: bool
-    updatedAt: str
+    updated_at: str = Field(min_length=0)
 
-    @field_validator("updatedAt")
+    @field_validator("updated_at")
     @classmethod
     def timestamp_or_bookmark(cls, value: str):
         return canonical(value) if value else ""
@@ -55,12 +56,12 @@ def canonical(value: str) -> str:
 
 class Snapshot(SnapshotModel):
     settings: Preferences
-    progress: dict[Annotated[str, Field(min_length=1)], Progress]
-    updatedAt: str
+    progress: dict[str, Progress]
+    updated_at: str
 
     @model_validator(mode="after")
     def valid(self) -> Self:
-        canonical(self.updatedAt)
-        if any(key != item.storyId for key, item in self.progress.items()):
+        canonical(self.updated_at)
+        if any(key != item.story_id for key, item in self.progress.items()):
             raise ValueError("Progress keys must match story IDs")
         return self

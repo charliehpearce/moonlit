@@ -89,10 +89,10 @@ export default function ChoiceRow<T extends string | number>({
                         <View
                           style={[
                             center,
-                            { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.ink },
+                            { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.button },
                           ]}
                         >
-                          <Check size={15} strokeWidth={2.5} color={colors.cream} />
+                          <Check size={15} strokeWidth={2.5} color={colors.night} />
                         </View>
                       )}
                     </View>

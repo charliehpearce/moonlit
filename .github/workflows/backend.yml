@@ -6,15 +6,12 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://storybook:local_dev@127.0.0.1:5432/storybook_test
       REDIS_URL: redis://127.0.0.1:6379/1
-      FIREBASE_PROJECT_ID: demo-storybook
+      FIREBASE_PROJECT_ID: storybook-test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
@@ -26,5 +23,4 @@ jobs:
       - run: docker compose exec -T db createdb -U storybook storybook_test
       - run: uv run alembic upgrade head
       - run: uv run alembic check
-      - working-directory: .
-        run: npx --yes firebase-tools@14.17.0 emulators:exec --only auth --project demo-storybook "cd backend && uv run python -m pytest"
+      - run: uv run python -m pytest

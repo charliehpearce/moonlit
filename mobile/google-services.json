@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "547326646629",
+    "project_id": "moonlit-68161",
+    "storage_bucket": "moonlit-68161.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:547326646629:android:0829f2b39b7a690e6e298c",
+        "android_client_info": {
+          "package_name": "com.opal.moonlit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlBkriXh1r0QSX3JmN0xzpC7eO_GmbbHc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

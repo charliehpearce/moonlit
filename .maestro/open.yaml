@@ -1,7 +1,3 @@
-appId: host.exp.Exponent
+appId: com.opal.moonlit
 ---
-- stopApp
-- openLink: "exp://127.0.0.1:8099"
-- tapOn:
-    text: "Open"
-    optional: true
+- launchApp

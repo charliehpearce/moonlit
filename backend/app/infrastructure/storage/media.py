@@ -21,8 +21,6 @@ def namespace(uid: str) -> str:
 
 def store() -> ObjectStore:
     if settings.storage_backend == "local":
-        if not settings.emulator:
-            raise RuntimeError("Local storage requires the demo Auth Emulator")
         return LocalStore()
     return GCSStore()
 

@@ -2,9 +2,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.models import Record
 from app.infrastructure.database.instance import get_session
 
 from .dependencies import current_uid
@@ -13,7 +13,7 @@ from .service import resolve_account
 router = APIRouter()
 
 
-class Profile(BaseModel):
+class Profile(Record):
     id: UUID
     firebase_uid: str
 

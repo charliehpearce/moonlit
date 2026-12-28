@@ -8,39 +8,18 @@ export default function ChapterRow({ chapter, heard, next, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${chapter.number}. ${chapter.title}, ${time(chapter.durationSec)}${heard ? ', heard' : next ? ', up next' : ''}`}
       onPress={onPress}
-      style={[row, { minHeight: 58, gap: 12, borderBottomWidth: 1, borderColor: colors.soft }]}
+      style={[row, { minHeight: 49, gap: 12, borderBottomWidth: 1, borderColor: colors.line }]}
     >
-      <View
-        style={[
-          center,
-          {
-            borderRadius: 16,
-            width: 30,
-            height: 30,
-            backgroundColor: next ? colors.cream : heard ? colors.soft : colors.clear,
-            borderWidth: 1,
-            borderColor: colors.soft,
-          },
-        ]}
-      >
-        {heard ? (
-          <Check size={16} color={colors.pale} />
-        ) : (
-          <Label face="bold" size={13} color={next ? colors.ink : colors.cream}>
-            {chapter.number}
-          </Label>
-        )}
+      <View style={[center, { width: 24 }]}>
+        {heard ? <Check size={16} color={colors.pale} /> : <Label size={15}>{chapter.number}</Label>}
       </View>
-      <Label
-        face={next ? 'bold' : 'regular'}
-        color={heard ? colors.pale : colors.cream}
-        style={{ flex: 1 }}
-      >
+      <Label size={16} color={heard ? colors.pale : colors.cream} style={{ flex: 1 }}>
         {chapter.title}
       </Label>
-      <Label size={12} color={colors.pale}>
-        {heard ? 'Heard' : (next ? 'Up next · ' : '') + time(chapter.durationSec)}
+      <Label size={14} color={colors.muted}>
+        {time(chapter.durationSec)}
       </Label>
     </Pressable>
   );

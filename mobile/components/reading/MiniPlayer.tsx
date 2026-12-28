@@ -13,7 +13,7 @@ export default function MiniPlayer() {
           gap: 12,
           marginHorizontal: 16,
           padding: 12,
-          backgroundColor: colors.ink,
+          backgroundColor: colors.card,
           borderRadius: 24,
         },
       ]}

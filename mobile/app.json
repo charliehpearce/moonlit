@@ -7,12 +7,15 @@
     "platforms": ["ios", "android"],
     "plugins": [
       "expo-router",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      "./plugins/firebase",
       ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false }],
       ["expo-notifications", { "icon": "./assets/notification.png", "color": "#2A3060" }],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#12152E",
+          "backgroundColor": "#0B101B",
           "image": "./assets/splash.png",
           "imageWidth": 176,
           "resizeMode": "contain"
@@ -20,12 +23,14 @@
       ]
     ],
     "ios": {
+      "googleServicesFile": "./GoogleService-Info.plist",
       "bundleIdentifier": "com.opal.moonlit",
-      "infoPlist": { "UIBackgroundModes": ["audio"] }
+      "infoPlist": { "UIBackgroundModes": ["audio", "fetch", "remote-notification"] }
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#252852",
+        "backgroundColor": "#101827",
         "foregroundImage": "./assets/adaptive.png",
         "monochromeImage": "./assets/monochrome.png"
       },
@@ -36,6 +41,6 @@
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ]
     },
-    "userInterfaceStyle": "light"
+    "userInterfaceStyle": "dark"
   }
 }

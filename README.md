@@ -10,10 +10,14 @@ five minutes. Each request verifies the Firebase ID token before accessing Redis
 
 ## Run locally
 
-Install Python 3.12+, uv, Docker Compose, Node 24.3+ (24.x), Bun, the Firebase CLI and
-Expo Go for SDK 58. Start each terminal at the repository root.
+Install Python 3.12+, uv, Docker Compose, Node 24.3+ (24.x), Bun and the native
+toolchain for your platform. Authentication uses the live Moonlit Firebase project.
+The native Firebase modules require a development build. Start each terminal at the repository root.
 
 **Terminal 1** — start PostgreSQL, Redis and the API.
+
+Place the Admin service account in `backend/google-application-credentials.json`
+with owner-only permissions. Keep it out of Git and mobile bundles.
 
 ```sh
 cd backend
@@ -21,34 +25,26 @@ uv sync --locked
 cp -n .env.example .env
 docker compose up -d --wait
 uv run alembic upgrade head
-STORAGE_BACKEND=local uv run --env-file .env python -m app.modules.library.publish ../sample/library.json ../sample
-STORAGE_BACKEND=local uv run --env-file .env uvicorn app.api.app:app --reload --no-access-log
+uv run --env-file .env python -m app.modules.library.publish ../sample/library.json ../sample
+uv run --env-file .env uvicorn app.api.app:app --reload --no-access-log
 ```
 
-**Terminal 2** — start the local Firebase Auth Emulator.
+**Terminal 2** — build and launch the app.
 
 ```sh
 bun install --frozen-lockfile
-bun run auth
+cd mobile
+bun run ios
+# Or for Android
+adb reverse tcp:8000 tcp:8000
+bun run android
 ```
 
-**Terminal 3** — run the mobile app. Press `i` for the iOS simulator.
-For Android, run `adb reverse tcp:9099 tcp:9099` and `adb reverse tcp:8000 tcp:8000`
-on the booted emulator first, then press `a`.
-
-```sh
-bun start
-```
-
-For an iOS native build, use Xcode with an iOS 16.4 or newer simulator. Run
-`cd mobile && bunx expo run:ios --device` in place of `bun start`. When upgrading
-from SDK 54, back up any native edits and run `bunx expo prebuild --clean` from
-`mobile/` first so the generated iOS app includes the scene delegate.
-
-Register a test account. Open Settings and scroll to the account section to confirm sync or sign out.
-The Firebase terminal prints password reset links. Emulator accounts disappear
-on shutdown. PostgreSQL retains its data in a Docker volume. Stop the services
-with Ctrl+C in each terminal and `docker compose stop` from `backend/`.
+Use `bun start` after installing the native build. Rebuild after native dependency
+or configuration changes. The debug app defaults to the API on 127.0.0.1:8000.
+For physical devices or releases set `EXPO_PUBLIC_API_URL` in `mobile/.env` to
+the HTTPS API origin without a trailing slash. Restart Metro. Local media URLs
+must use an origin reachable from the device.
 
 ## Project layout
 
@@ -58,25 +54,42 @@ with Ctrl+C in each terminal and `docker compose stop` from `backend/`.
 - `backend/app/modules/accounts` verifies tokens and resolves accounts.
 - `backend/app/infrastructure/database` holds async SQLAlchemy sessions, models and Alembic migrations.
 
-Open [API docs](http://127.0.0.1:8000/docs). `GET /health` checks the process.
-`GET /ready` checks the migrated database and Redis. `PUT /api/me` requires
-a Firebase bearer token and returns the current user's account, creating it on
-first use. If Redis fails, account lookups continue through PostgreSQL.
+Middleware requires a Firebase bearer token on every new route by default.
+Use `Depends(current_uid)` to read the verified UID. Keep resource-specific
+authorization in the handler or its dependencies.
+
+Only `GET /health` and `GET /ready` are public. Both handlers opt out with
+`@public_auth` directly below the route decorator. Docs and the
+OpenAPI schema require authentication. Local
+demo downloads use `@signed_media_auth` and verify a signed URL instead.
+
+`PUT /api/me` returns the current user's account, creating it on first use.
+If Redis fails, account lookups continue through PostgreSQL.
 
 After a model change, run `uv run alembic revision --autogenerate -m "describe change"`
 from `backend/`. Review the migration and run `uv run alembic upgrade head`.
 
-## Live Firebase
+## Phone sign-in
 
-Enable Email/Password in Firebase Authentication and register a web app to get
-the Firebase JS SDK configuration. Copy `mobile/.env.example` to `mobile/.env`,
-fill in the three Firebase values and set `EXPO_PUBLIC_API_URL` to the HTTPS API
-origin without a trailing slash. Restart Metro.
+The native clients use `mobile/GoogleService-Info.plist` and `mobile/google-services.json`
+for project `moonlit-68161`. Firebase Phone handles both first sign-in and returning
+users. The API requires a verified ID token with `firebase.sign_in_provider` set to
+`phone`. Existing editions follow the Firebase UID. The editable calling code defaults to
+the device region. Pasting an international number with `+` replaces the prefix.
 
-In `backend/.env`, set the matching `FIREBASE_PROJECT_ID`, remove
-`FIREBASE_AUTH_EMULATOR_HOST` and configure the deployment's database and Redis URLs.
-Remove the emulator variable from the shell too. Use Application Default Credentials
-for Firebase Admin on the server. Keep private credentials out of the mobile app.
+- Manage SMS destinations in Firebase Authentication settings. An empty allowlist blocks
+  verification requests, including the test-number flow on this project. For
+  `auth/operation-not-allowed`, check the Phone provider and the SMS region policy for
+  the number’s calling code. Real SMS requires the Blaze plan.
+- For iOS, upload the app's APNs key in Firebase Cloud Messaging for silent verification.
+  The Auth plugin registers the reCAPTCHA return scheme for fallback verification.
+  Debug builds in the iOS simulator use Firebase fictional numbers only, without reCAPTCHA.
+  Test real SMS on a physical device. Firebase can still require reCAPTCHA if silent verification fails.
+- For Android, register SHA-1 and SHA-256 for each signing certificate in Firebase.
+  Local builds use `~/.android/debug.keystore`. Register the Play app signing certificate before release.
+- For deployment use Application Default Credentials, the matching Firebase project,
+  PostgreSQL and Redis URLs, HTTPS and private GCS storage. Local storage exposes
+  the shared sample to authenticated listeners without an edition. Use sample content only.
 
 ## Checks
 
@@ -93,8 +106,7 @@ uv run ty check app tests
 (
   export DATABASE_URL=postgresql+asyncpg://storybook:local_dev@127.0.0.1:5432/storybook_test
   export REDIS_URL=redis://127.0.0.1:6379/1
-  export FIREBASE_PROJECT_ID=demo-storybook
-  export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+  export FIREBASE_PROJECT_ID=storybook-test
   uv run alembic upgrade head
   uv run alembic check
   uv run python -m pytest
@@ -103,15 +115,11 @@ uv run ty check app tests
 
 ### iOS end-to-end test
 
-Publish the local demo catalog using Terminal 1 above. Keep the local API and emulators running and leave mobile environment variables unset.
-Use Maestro CLI and a dedicated iOS simulator. Run `bun start --localhost --port 8099`
-in place of the normal start command. Open the app once and dismiss Expo Go's
-developer menu. Set `SIMULATOR_UDID` to the ID from `xcrun simctl list devices booted`.
+Run the native app, Metro and local API with the sample published. Configure a
+fictional phone number and verification code in Firebase Authentication for testing.
+Set `TEST_PHONE` (including country code), `TEST_CODE` and `SIMULATOR_UDID` locally.
+The flow checks sign-in, backend sync, session restoration and sign-out.
 
 ```sh
-maestro --device "$SIMULATOR_UDID" test -e EMAIL=test$(date +%s)@example.test .maestro/auth.yaml
+maestro --device "$SIMULATOR_UDID" test -e PHONE="$TEST_PHONE" -e CODE="$TEST_CODE" .maestro/auth.yaml
 ```
-
-The flow covers validation, registration, backend sync, session restoration,
-sign-out, rejected credentials and recovery. It applies the reset code through
-the emulator API and signs in through the UI with the new password.

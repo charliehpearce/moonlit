@@ -54,7 +54,7 @@ function Paragraph({ sentences, active, readCount, size, seek, positions }: Prop
               accessibilityRole="button"
               onPress={() => seek(s.start)}
               style={{
-                color: i >= readCount ? colors.future : colors.ink,
+                color: s === active || i < readCount ? colors.ink : colors.future,
                 backgroundColor: s === active ? colors.highlight : colors.clear,
               }}
             >

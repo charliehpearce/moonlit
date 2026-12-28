@@ -9,7 +9,7 @@ export default function Scrubber() {
   const { player } = useMoonlit();
   const [drag, set] = useState<number>();
   return (
-    <View style={{ paddingHorizontal: 28 }}>
+    <View style={{ paddingHorizontal: 24 }}>
       <Slider
         accessibilityLabel="Chapter position"
         minimumValue={0}
@@ -20,16 +20,17 @@ export default function Scrubber() {
           set(undefined);
           player.seek(v);
         }}
-        minimumTrackTintColor={colors.gold}
+        minimumTrackTintColor={colors.cream}
         maximumTrackTintColor={colors.line}
+        thumbSize={16}
         thumbTintColor={colors.ink}
         style={{ height: 44 }}
       />
-      <View style={[between, { marginTop: -6 }]}>
-        <Label size={12} color={colors.muted}>
+      <View style={[between, { marginTop: -2 }]}>
+        <Label size={13} color={colors.muted} style={{ fontVariant: ['tabular-nums'] }}>
           {time(drag ?? player.position)}
         </Label>
-        <Label size={12} color={colors.muted}>
+        <Label size={13} color={colors.muted} style={{ fontVariant: ['tabular-nums'] }}>
           −{time(player.duration - (drag ?? player.position))}
         </Label>
       </View>

@@ -1,8 +1,8 @@
-appId: host.exp.Exponent
+appId: com.opal.moonlit
 ---
 - runFlow: open.yaml
 - extendedWaitUntil:
-    visible: "Local test accounts only|Your shelf"
+    visible: "Get started|Your shelf"
     timeout: 60000
 - runFlow:
     when:
@@ -10,21 +10,20 @@ appId: host.exp.Exponent
     commands:
       - runFlow: account.yaml
       - tapOn: "Sign out"
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn: "Sign in"
-      - assertVisible: "Enter your email address."
-- tapOn: "Register"
+- tapOn: "Get started"
+- tapOn: "Send code"
+- assertVisible: "Check your country code.*"
 - tapOn:
-    id: email
-- inputText: "${EMAIL}"
+    id: phone
+- inputText: "${PHONE}"
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter your code"
+    timeout: 60000
 - tapOn:
-    id: password
-- inputText: "Story12345"
-- pressKey: Enter
-- tapOn: "Create account"
-- runFlow: dismiss-password.yaml
+    id: code
+- inputText: "${CODE}"
+- tapOn: "Continue"
 - runFlow: account.yaml
 - extendedWaitUntil:
     timeout: 30000
@@ -39,36 +38,4 @@ appId: host.exp.Exponent
 - tapOn: "Sign out"
 - extendedWaitUntil:
     timeout: 30000
-    visible: "Welcome back"
-- tapOn:
-    id: email
-- inputText: "${EMAIL}"
-- tapOn:
-    id: password
-- inputText: "incorrect"
-- pressKey: Enter
-- tapOn: "Sign in"
-- extendedWaitUntil:
-    timeout: 30000
-    visible: "Unable to continue.*"
-- tapOn: "Forgot password.*"
-- extendedWaitUntil:
-    timeout: 30000
-    visible: "If the account exists.*"
-- runScript: reset.js
-- tapOn:
-    id: password
-- eraseText
-- inputText: "Changed12345"
-- pressKey: Enter
-- tapOn: "Sign in"
-- runFlow: dismiss-password.yaml
-- runFlow: account.yaml
-- extendedWaitUntil:
-    timeout: 30000
-    visible:
-      id: synced-account
-- tapOn: "Sign out"
-- extendedWaitUntil:
-    timeout: 30000
-    visible: "Welcome back"
+    visible: "Get started"

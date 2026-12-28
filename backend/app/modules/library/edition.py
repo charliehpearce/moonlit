@@ -2,28 +2,30 @@
 
 from pydantic import Field
 
-from .catalog import Catalog, Record, Sentence
+from app.core.models import Record
+
+from .catalog import Catalog, Sentence
 
 
 class ChapterOverrides(Record):
-    audioUrl: str | None = None
-    durationSec: float | None = None
+    audio_url: str | None = None
+    duration_sec: float | None = None
     transcript: list[Sentence] | None = None
 
 
 class StoryOverrides(Record):
-    heroImage: str | None = None
-    coverImage: str | None = None
-    playerImage: str | None = None
+    hero_image: str | None = None
+    cover_image: str | None = None
+    player_image: str | None = None
     chapters: dict[str, ChapterOverrides] = Field(default_factory=dict)
 
 
 class Overrides(Record):
     narrator: str | None = None
-    homeImage: str | None = None
-    settingsImage: str | None = None
-    goodnightImage: str | None = None
-    goodnightAudio: str | None = None
+    home_image: str | None = None
+    settings_image: str | None = None
+    goodnight_image: str | None = None
+    goodnight_audio: str | None = None
     stories: dict[str, StoryOverrides] = Field(default_factory=dict)
 
     def apply(self, base: Catalog) -> Catalog:

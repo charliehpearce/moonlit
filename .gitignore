@@ -16,3 +16,7 @@ __pycache__/
 # Keep private edition inputs out of version control.
 sample/audio/
 sample/edition*.json
+
+# Firebase Admin service account keys
+*firebase-adminsdk*.json
+google-application-credentials.json

@@ -4,28 +4,18 @@ type Props = {
   label: string;
   onPressIn?: () => void;
   onPress: () => void;
-  highlight?: boolean;
   children: ViewProps['children'];
 };
-export default function PlayerAction({ label, onPressIn, onPress, children, highlight }: Props) {
+export default function PlayerAction({ label, onPressIn, onPress, children }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       onPressIn={onPressIn}
       onPress={onPress}
-      style={[
-        center,
-        {
-          flex: 1,
-          height: 62,
-          gap: 5,
-          borderRadius: 17,
-          backgroundColor: highlight ? colors.ink : colors.chip,
-        },
-      ]}
+      style={[center, { flex: 1, minHeight: 62, gap: 6 }]}
     >
       {children}
-      <Label size={11} color={highlight ? colors.cream : colors.ink}>
+      <Label size={14} color={colors.muted} style={{ textAlign: 'center' }}>
         {label}
       </Label>
     </Pressable>

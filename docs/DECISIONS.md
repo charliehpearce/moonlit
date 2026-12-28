@@ -9,7 +9,7 @@
 
 ## Media and identity
 
-- The production adapter is GCS. The `ObjectStore` protocol follows the pattern in humanhuman. It exposes immutable upload and signed GET operations. The emulator has a separate local implementation. No vendor SDK or storage credential is required on the phone.
+- The production adapter is GCS. The `ObjectStore` protocol follows the pattern in humanhuman. It exposes immutable upload and signed GET operations. Local development uses filesystem storage. No vendor SDK or storage credential is required on the phone.
 - Keep a base story manifest, then apply each customer's finished narration, timings and artwork at publish time. Voice processing is external. Each UID gets its own edition in PostgreSQL. Never accept a customer ID from the app to choose an edition. Sign only objects referenced in that edition.
 - A one-hour URL allows byte ranges. The phone streams immediately and downloads a separate copy. First playback can transfer the audio twice. Later plays prefer the local copy. The OS can reclaim cache space. The catalog stores stable object keys, and images use those keys for disk caching.
 - See [backend decisions and publishing instructions](../backend/DECISIONS.md) for GCS IAM, key structure, override format, deployment and cleanup. See [playback decisions](../mobile/lib/playback/DECISIONS.md) for native audio behavior and timer details.
@@ -34,7 +34,7 @@ The [six simulator captures](qa/) are from iPhone 15 Pro at 393 × 852 points, s
 - Registered a test account, checked the library, story, navigation, missing audio, speed and sleep presets, sentence seek and highlight. Fixed control backgrounds, illustration seams, header composition and status-bar integration after visual comparison.
 - Exercised the signed object path with an existing 360-byte silent MP3 from Homebrew test fixtures. Verified end-of-chapter Goodnight, the file size in device cache and replay with the API stopped. Relaunched offline, checked artwork, position, speed and timer restoration, then verified the 17.8-second position and 1.2× speed in PostgreSQL after reconnection. Restored the preview edition. No fixture is shipped.
 - Independent QA and two Codex reviews with GPT-6.3 Astra identified stale writes, reminder cleanup, paused reading jumps, chapter resume, authentication test navigation, snapshot validation, catalog refresh and final checkpoint persistence. Implemented corrections and regression coverage for chapter selection, refresh, malformed state and stale writes.
-- Passed ESLint, TypeScript, 26 Bun tests, iOS and Android Expo exports, Ruff, ty and Alembic schema checks. The full backend suite passed 10 tests before final state validation. After Docker stopped responding, reran all seven library tests including the updated state endpoint on a fresh PostgreSQL 17 instance and Firebase emulator. All seven passed.
+- Passed ESLint, TypeScript, 26 Bun tests, iOS and Android Expo exports, Ruff, ty and Alembic schema checks. The full backend suite passed 10 tests before final state validation. After Docker stopped responding, reran all seven library tests including the updated state endpoint on a fresh PostgreSQL 17 instance. All seven passed.
 - Remaining verification needs live GCS credentials and a configured bucket, real narration and timings, physical-device lock-screen, notification, fade, latency and sync checks. The updated Maestro authentication flow was not run. Simulator interactions used AXe. Additional device widths and Android UI remain unverified.
 
 ## Screen transitions · 24 December 2026

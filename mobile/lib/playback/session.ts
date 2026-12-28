@@ -162,14 +162,10 @@ export class Session {
   private start = async () => {
     this.stop();
     const { story, chapter } = this.track;
-    if (!chapter.audioUrl) {
-      this.error = 'Narration isn’t available yet.';
-      this.notify();
-      return;
-    }
     this.error = null;
-    this.playing = true;
+    this.playing = !!chapter.audioUrl;
     this.notify();
+    if (!chapter.audioUrl) return;
     this.controller = new AbortController();
     const { signal } = this.controller;
     try {

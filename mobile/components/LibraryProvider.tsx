@@ -4,7 +4,7 @@ import { useMotion } from '../hooks/useMotion';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { scheduleNudge } from '../lib/nudge';
-import { Stack, router, usePathname } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { colors } from '@storybook-app/shared-ui';
 import { useListener } from '../hooks/useListener';
 import { Moonlit } from '../hooks/useMoonlit';
@@ -23,7 +23,6 @@ export default function LibraryProvider({
 }) {
   const [artwork] = useState(() => new ArtworkCache(mediaUrl));
   const motion = useMotion();
-  const path = usePathname();
   const listener = useListener(uid, state, dirty);
   useEffect(() => {
     void scheduleNudge(state.settings.bedtimeNudge, false).catch(() => {});
@@ -38,10 +37,11 @@ export default function LibraryProvider({
     <Moonlit.Provider
       value={{ ...listener, library, player, artwork, reducedMotion: motion.reduced }}
     >
-      <StatusBar style={path === '/story' || path === '/goodnight' ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
+          statusBarStyle: 'light',
           animation: motion.slide,
           contentStyle: { backgroundColor: colors.paper },
         }}

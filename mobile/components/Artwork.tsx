@@ -15,6 +15,7 @@ type Props = {
   blend?: string;
   fade?: number;
   top?: boolean;
+  shadeTitle?: boolean;
 };
 export default function Artwork({
   asset,
@@ -26,6 +27,7 @@ export default function Artwork({
   blend,
   fade = 60,
   top,
+  shadeTitle,
 }: Props) {
   const { artwork, reducedMotion } = useMoonlit();
   const [loaded, setLoaded] = useState<ArtworkSource>();
@@ -100,9 +102,16 @@ export default function Artwork({
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
+      {shadeTitle && (
+        <LinearGradient
+          colors={[colors.shade, colors.clear]}
+          style={{ position: 'absolute', top: 0, width: '100%', height: '32%' }}
+        />
+      )}
       {blend && (
         <LinearGradient
-          colors={[blend + '00', blend]}
+          colors={shadeTitle ? [blend + '00', blend + 'B8', blend] : [blend + '00', blend]}
+          locations={shadeTitle ? [0, 0.4, 1] : undefined}
           style={{ position: 'absolute', bottom: 0, width: '100%', height: fade }}
         />
       )}

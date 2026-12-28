@@ -25,7 +25,7 @@ IMAGES = {
 
 def validate_uid(uid: str | None):
     if uid is None:
-        if not (settings.emulator and settings.storage_backend == "local"):
+        if settings.storage_backend != "local":
             raise ValueError("--uid is required for customer publishing")
     elif not uid.strip() or len(uid) > 128:
         raise ValueError("Invalid Firebase UID")
@@ -45,7 +45,7 @@ def prepare(catalog: Catalog, root: Path, uid: str | None = None) -> Catalog:
         ):
             raise ValueError(f"Expected nonempty file below {root}: {path}")
         suffix = path.suffix.lower()
-        types = IMAGES if field.endswith("Image") else {".mp3": "audio/mpeg"}
+        types = IMAGES if field.endswith("_image") else {".mp3": "audio/mpeg"}
         if suffix not in types:
             raise ValueError(f"Unsupported media for {field}: {path}")
         with path.open("rb") as file:

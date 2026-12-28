@@ -2,8 +2,6 @@ from collections.abc import Iterator
 from typing import Self
 
 from pydantic import (
-    BaseModel,
-    ConfigDict,
     Field,
     NonNegativeFloat,
     PositiveFloat,
@@ -11,11 +9,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.core.models import Record
 from app.infrastructure.storage.media import OBJECT_KEY, namespace
-
-
-class Record(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, str_min_length=1)
 
 
 class Sentence(Record):
@@ -29,15 +24,15 @@ class Chapter(Record):
     id: str
     number: PositiveInt
     title: str
-    audioUrl: str | None = None
-    durationSec: PositiveFloat
+    audio_url: str | None = None
+    duration_sec: PositiveFloat
     transcript: list[Sentence]
 
     @model_validator(mode="after")
     def check_timing(self) -> Self:
         previous_end = 0
         for sentence in self.transcript:
-            if not previous_end <= sentence.start < sentence.end <= self.durationSec:
+            if not previous_end <= sentence.start < sentence.end <= self.duration_sec:
                 raise ValueError(f"Invalid transcript timing for {self.id}")
             previous_end = sentence.end
         return self
@@ -48,9 +43,9 @@ class Story(Record):
     title: str
     blurb: str
     tags: list[str]
-    heroImage: str
-    playerImage: str
-    coverImage: str
+    hero_image: str
+    player_image: str
+    cover_image: str
     chapters: list[Chapter] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -65,10 +60,10 @@ class Story(Record):
 
 class Catalog(Record):
     narrator: str
-    homeImage: str
-    settingsImage: str
-    goodnightImage: str
-    goodnightAudio: str | None = None
+    home_image: str
+    settings_image: str
+    goodnight_image: str
+    goodnight_audio: str | None = None
     stories: list[Story] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -81,18 +76,18 @@ class Catalog(Record):
 
     def media_fields(self) -> Iterator[tuple[str, Record, str]]:
         """Only these fields can be uploaded and signed."""
-        yield "_library", self, "homeImage"
-        yield "_library", self, "settingsImage"
-        yield "_library", self, "goodnightImage"
-        if self.goodnightAudio:
-            yield "_library", self, "goodnightAudio"
+        yield "_library", self, "home_image"
+        yield "_library", self, "settings_image"
+        yield "_library", self, "goodnight_image"
+        if self.goodnight_audio:
+            yield "_library", self, "goodnight_audio"
         for story in self.stories:
-            yield story.id, story, "heroImage"
-            yield story.id, story, "playerImage"
-            yield story.id, story, "coverImage"
+            yield story.id, story, "hero_image"
+            yield story.id, story, "player_image"
+            yield story.id, story, "cover_image"
             for chapter in story.chapters:
-                if chapter.audioUrl:
-                    yield story.id, chapter, "audioUrl"
+                if chapter.audio_url:
+                    yield story.id, chapter, "audio_url"
 
     def belongs_to(self, uid: str | None) -> bool:
         customer = namespace(uid) if uid else None

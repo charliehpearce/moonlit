@@ -1,11 +1,16 @@
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { useMotion } from '../hooks/useMotion';
 import { View } from 'react-native';
 import { Label, Action } from '@storybook-app/shared-ui';
-import { signOut } from 'firebase/auth';
+import { signOut } from '@react-native-firebase/auth';
 import { auth } from '../lib/firebase';
 import { useLibrary } from '../hooks/useLibrary';
 import LibraryProvider from './LibraryProvider';
 import LoadingScreen from './LoadingScreen';
+const revealLibrary = FadeIn.duration(380);
+
 export default function LibraryGate({ uid }: { uid: string }) {
+  const { reduced } = useMotion();
   const { result, failed, retry } = useLibrary(uid);
   if (failed)
     return (
@@ -20,5 +25,10 @@ export default function LibraryGate({ uid }: { uid: string }) {
         <Action secondary label="Sign out" onPress={() => signOut(auth)} />
       </View>
     );
-  return result ? <LibraryProvider uid={uid} {...result} /> : <LoadingScreen />;
+  if (!result) return <LoadingScreen />;
+  return (
+    <Animated.View style={{ flex: 1 }} entering={reduced ? undefined : revealLibrary}>
+      <LibraryProvider uid={uid} {...result} />
+    </Animated.View>
+  );
 }

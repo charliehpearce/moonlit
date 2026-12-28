@@ -57,11 +57,11 @@ function Toggle({ checked }: { checked: boolean }) {
         height: 30,
         borderRadius: 15,
         padding: 3,
-        backgroundColor: checked ? colors.ink : colors.muted,
+        backgroundColor: checked ? colors.button : colors.line,
       }}
     >
       <Animated.View
-        style={[{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.cream }, thumb]}
+        style={[{ width: 24, height: 24, borderRadius: 12, backgroundColor: checked ? colors.night : colors.pale }, thumb]}
       />
     </View>
   );

@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
-from test_api import register, requires_stack
+from test_api import requires_stack
 
 from app.api.app import app, lifespan
 from app.config.settings import settings
@@ -15,6 +15,7 @@ from app.modules.library.catalog import Catalog
 from app.modules.library.edition import Overrides
 from app.modules.library.publish import prepare, publish
 from app.modules.library.routes import listener
+from app.modules.library.state import Progress
 
 
 @pytest.fixture
@@ -54,9 +55,7 @@ def catalog():
 
 @pytest.fixture
 def local(monkeypatch, tmp_path):
-    monkeypatch.setenv("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099")
     monkeypatch.setattr(settings, "storage_backend", "local")
-    monkeypatch.setattr(settings, "firebase_project_id", "demo-storybook")
     monkeypatch.setattr(local_store, "LOCAL_ROOT", tmp_path / "objects")
     source = tmp_path / "source"
     source.mkdir()
@@ -65,21 +64,44 @@ def local(monkeypatch, tmp_path):
     return source
 
 
+def test_bookmark_serialization():
+    bookmark = Progress(
+        story_id="fox_moon",
+        chapter_id="first",
+        position_sec=0,
+        heard_chapter_ids=[],
+        saved=True,
+        updated_at="",
+    )
+    data = bookmark.model_dump(mode="json")
+    assert data == {
+        "storyId": "fox_moon",
+        "chapterId": "first",
+        "positionSec": 0,
+        "heardChapterIds": [],
+        "saved": True,
+        "updatedAt": "",
+    }
+    assert Progress.model_validate(data) == bookmark
+    with pytest.raises(ValidationError):
+        Progress.model_validate({**data, "storyId": ""})
+
+
 def test_publish(catalog, local):
     original = prepare(catalog, local)
-    assert original.homeImage == original.settingsImage
-    assert catalog.homeImage == "home.png"
+    assert original.home_image == original.settings_image
+    assert catalog.home_image == "home.png"
     assert len(list(local_store.LOCAL_ROOT.glob("media/*"))) == 2
     (local / "a.mp3").write_bytes(b"new")
     assert (
-        prepare(catalog, local).stories[0].chapters[0].audioUrl
-        != original.stories[0].chapters[0].audioUrl
+        prepare(catalog, local).stories[0].chapters[0].audio_url
+        != original.stories[0].chapters[0].audio_url
     )
-    catalog.homeImage = "../secret.png"
+    catalog.home_image = "../secret.png"
     (local.parent / "secret.png").write_bytes(b"outside")
     with pytest.raises(ValueError):
         prepare(catalog, local)
-    catalog.homeImage = "a.mp3"
+    catalog.home_image = "a.mp3"
     with pytest.raises(ValueError):
         prepare(catalog, local)
 
@@ -91,7 +113,6 @@ def test_validation(catalog):
 
 
 def test_private_listener(monkeypatch):
-    monkeypatch.delenv("FIREBASE_AUTH_EMULATOR_HOST", raising=False)
     monkeypatch.setattr(settings, "listener_uid", "")
     assert listener("allowed") == "allowed"
     monkeypatch.setattr(settings, "listener_uid", "allowed")
@@ -106,10 +127,9 @@ def test_gcs_upload_and_signing(local, monkeypatch, catalog):
     monkeypatch.setattr(gcs, "_bucket", lambda: (bucket, credentials))
     monkeypatch.setattr(settings, "storage_backend", "gcs")
     monkeypatch.setattr(settings, "gcs_signer_email", "service@example.test")
-    monkeypatch.delenv("FIREBASE_AUTH_EMULATOR_HOST")
     with pytest.raises(ValueError):
         prepare(catalog, local)
-    key = prepare(catalog, local, "allowed").stories[0].chapters[0].audioUrl
+    key = prepare(catalog, local, "allowed").stories[0].chapters[0].audio_url
     assert key
     bucket.blob.assert_called_with(key)
     blob = bucket.blob.return_value
@@ -128,7 +148,7 @@ def test_gcs_upload_and_signing(local, monkeypatch, catalog):
 
 @requires_stack
 @pytest.mark.asyncio
-async def test_publish_sign_stream_and_sync(local, catalog, monkeypatch):
+async def test_publish_sign_stream_and_sync(local, catalog, monkeypatch, register):
     async with (
         lifespan(app),
         httpx.AsyncClient(
@@ -137,8 +157,8 @@ async def test_publish_sign_stream_and_sync(local, catalog, monkeypatch):
     ):
         for endpoint in ["library", "media", "state"]:
             assert (await client.get("/api/" + endpoint)).status_code == 401
-        _, headers = await register()
-        _, other = await register()
+        _, headers = register()
+        _, other = register()
         await publish(prepare(catalog, local))
         data = (await client.get("/api/library", headers=headers)).json()
         key = data["stories"][0]["chapters"][0]["audioUrl"]
@@ -212,15 +232,15 @@ def test_customer_override_validation(catalog):
 
 @requires_stack
 @pytest.mark.asyncio
-async def test_customer_isolation(local, catalog, monkeypatch):
+async def test_customer_isolation(local, catalog, monkeypatch, register):
     async with (
         lifespan(app),
         httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test"
         ) as client,
     ):
-        first, alice = await register()
-        second, bob = await register()
+        first, alice = register()
+        second, bob = register()
         await publish(prepare(catalog, local))
         (local / "custom.mp3").write_bytes(b"private")
         (local / "custom.png").write_bytes(b"art")
@@ -255,10 +275,10 @@ async def test_customer_isolation(local, catalog, monkeypatch):
         assert (
             await client.get("/api/library", headers=bob)
         ).json() == second_catalog.model_dump()
-        assert first_catalog.homeImage != second_catalog.homeImage
+        assert first_catalog.home_image != second_catalog.home_image
         for key, body in [
-            (first_catalog.stories[0].heroImage, b"art"),
-            (first_catalog.stories[0].chapters[0].audioUrl, b"private"),
+            (first_catalog.stories[0].hero_image, b"art"),
+            (first_catalog.stories[0].chapters[0].audio_url, b"private"),
         ]:
             assert key and key.startswith(media.namespace(first) + "fox/")
             assert (

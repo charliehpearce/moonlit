@@ -11,7 +11,6 @@
     "start": "bun run --cwd mobile start",
     "lint": "bun run --cwd mobile lint",
     "typecheck": "bun run --cwd mobile typecheck",
-    "check": "bun run lint && bun run typecheck",
-    "auth": "firebase emulators:start --only auth --project demo-storybook"
+    "check": "bun run lint && bun run typecheck"
   }
 }

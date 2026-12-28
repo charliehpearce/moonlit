@@ -7,6 +7,7 @@ from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.middleware import FirebaseAuthMiddleware, public_auth
 from app.config.settings import settings
 from app.infrastructure.database.instance import engine
 from app.modules.accounts.dependencies import initialize_firebase
@@ -32,16 +33,19 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Storybook", lifespan=lifespan)
+app.add_middleware(FirebaseAuthMiddleware)
 app.include_router(router)
 app.include_router(library_router)
 
 
 @app.get("/health")
+@public_auth
 async def health():
     return {"status": "ok"}
 
 
 @app.get("/ready")
+@public_auth
 async def ready():
     try:
         async with engine.connect() as conn:

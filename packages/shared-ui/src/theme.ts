@@ -7,6 +7,6 @@ export const fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   bold: 'Inter_600SemiBold',
-  title: 'Fraunces_600SemiBold',
+  title: 'Fraunces_400Regular',
   book: 'Fraunces_400Regular',
 };

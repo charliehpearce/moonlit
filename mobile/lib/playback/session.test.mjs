@@ -212,14 +212,14 @@ test('end timer blocks auto-advance, optional note ends without restarting', asy
   expect(session.snapshot().playing).toBe(false);
   expect(sleep).toBe(1);
 });
-test('missing narration keeps transcript navigable', () => {
+test('missing narration keeps transcript navigable without showing an error', () => {
   stories[0].chapters[0].audioUrl = null;
   session.play(stories[0]);
   session.seek(5);
   expect(session.snapshot()).toMatchObject({
     playing: false,
     position: 5,
-    error: 'Narration isn’t available yet.',
+    error: null,
   });
   expect(urls).toHaveLength(0);
 });

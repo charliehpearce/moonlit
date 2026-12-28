@@ -26,11 +26,11 @@ export default function ReadAlong() {
           <Label
             size={13}
             face="bold"
-            color={colors.cream}
+            color={colors.night}
             style={{
               borderRadius: 20,
               overflow: 'hidden',
-              backgroundColor: colors.ink,
+              backgroundColor: colors.button,
               paddingHorizontal: 16,
               paddingVertical: 10,
             }}

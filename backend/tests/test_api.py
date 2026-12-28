@@ -1,4 +1,3 @@
-import os
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -27,30 +26,14 @@ async def test_health_and_missing_token():
 
 
 requires_stack = pytest.mark.skipif(
-    not settings.database_url.endswith("/storybook_test")
-    or os.environ.get("FIREBASE_AUTH_EMULATOR_HOST") != "127.0.0.1:9099",
-    reason="Requires storybook_test and local Firebase Auth Emulator",
+    not settings.database_url.endswith("/storybook_test"),
+    reason="Requires storybook_test and Redis",
 )
-
-
-async def register():
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key",
-            json={
-                "email": f"{uuid4()}@example.test",
-                "password": "LocalTest123",
-                "returnSecureToken": True,
-            },
-        )
-    response.raise_for_status()
-    data = response.json()
-    return data["localId"], {"Authorization": "Bearer " + data["idToken"]}
 
 
 @requires_stack
 @pytest.mark.asyncio
-async def test_accounts(monkeypatch):
+async def test_accounts(monkeypatch, register):
     async with (
         lifespan(app),
         httpx.AsyncClient(
@@ -61,18 +44,18 @@ async def test_accounts(monkeypatch):
         assert (
             await client.put("/api/me", headers={"Authorization": "Bearer invalid"})
         ).status_code == 401
-        uid, headers = await register()
-        other_uid, other_headers = await register()
+        uid, headers = register()
+        other_uid, other_headers = register()
         result = await client.put("/api/me", headers=headers)
         assert result.status_code == 200
         account = result.json()
-        assert account["firebase_uid"] == uid
+        assert account["firebaseUid"] == uid
         other = (
             await client.put(
                 "/api/me", headers=other_headers, json={"firebase_uid": uid}
             )
         ).json()
-        assert other["firebase_uid"] == other_uid
+        assert other["firebaseUid"] == other_uid
         assert account["id"] != other["id"]
         with monkeypatch.context() as patch:
             patch.setattr(
@@ -96,7 +79,7 @@ async def test_rollback():
         async with sessions() as session:
             with pytest.raises(RuntimeError, match="abort"):
                 async with session.begin():
-                    await ensure_account(session, "demo-storybook", uid)
+                    await ensure_account(session, settings.firebase_project_id, uid)
                     raise RuntimeError("abort")
             assert (
                 await session.scalar(select(Account).where(Account.firebase_uid == uid))

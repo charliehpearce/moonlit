@@ -4,13 +4,13 @@ import { useMoonlit } from '../../hooks/useMoonlit';
 export default function PlayToggle({ mini = false }: { mini?: boolean }) {
   const { player } = useMoonlit();
   const Icon = player.playing ? Pause : Play;
-  const color = mini ? colors.ink : colors.cream;
+  const color = colors.night;
   return (
     <Circle
       label={player.playing ? 'Pause' : 'Play'}
       onPress={player.toggle}
-      size={mini ? 48 : 76}
-      background={mini ? colors.cream : colors.ink}
+      size={mini ? 48 : 68}
+      background={colors.button}
     >
       <Icon size={mini ? 17 : 23} fill={color} color={color} />
     </Circle>
