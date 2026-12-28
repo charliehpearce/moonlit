@@ -1,6 +1,6 @@
 # Moonlit implementation decisions
 
-- Keep the existing Expo 54 and FastAPI workspaces, Firebase identity and migration history. Restrict the production library to the intended listener. Keep account management outside the six primary screens.
+- Keep the Expo 58 and FastAPI workspaces, Firebase identity and migration history. Restrict the production library to the intended listener. Keep account management outside the six primary screens.
 - Target iPhone 15 Pro at 393 × 852 points. Keep the original screenshots as visual references. Adapt the status area to native insets and allow scrolling on smaller screens.
 - Follow humanhuman’s thin routes, feature components and shared controls. Keep palette values in the shared preset, typography in shared UI, and mobile-only API and playback logic outside screens.
 - Prefer private Google Cloud Storage for every media type. PostgreSQL holds all durable structured content. Redis remains the existing disposable account cache. Keep device copies for offline replay and pending changes.

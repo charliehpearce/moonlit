@@ -1,4 +1,4 @@
-import { memo, Fragment, useRef } from 'react';
+import { memo, Fragment, useRef, type RefObject } from 'react';
 import { Text, View } from 'react-native';
 import { Label, colors } from '@storybook-app/shared-ui';
 import type { Sentence } from '../../lib/types';
@@ -9,14 +9,14 @@ interface Props {
   active?: Sentence;
   size: number;
   seek: (seconds: number) => void;
-  positions: Map<number, number>;
+  positions: RefObject<Map<number, number>>;
 }
 
 function Paragraph({ sentences, active, readCount, size, seek, positions }: Props) {
   const origin = useRef(0);
   const offsets = useRef(new Map<number, number>()).current;
   function record() {
-    for (const s of sentences) positions.set(s.start, origin.current + (offsets.get(s.start) ?? 0));
+    for (const s of sentences) positions.current.set(s.start, origin.current + (offsets.get(s.start) ?? 0));
   }
   return (
     <View

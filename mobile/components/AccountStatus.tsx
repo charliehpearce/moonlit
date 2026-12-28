@@ -11,7 +11,6 @@ export default function AccountStatus({ user, children }: { user: User; children
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     let active = true;
-    setStatus('loading');
     syncAccount(user, controller.signal)
       .then(() => {
         if (active) setStatus('ready');
@@ -34,7 +33,14 @@ export default function AccountStatus({ user, children }: { user: User; children
       {status === 'failed' && (
         <>
           <Text className="text-danger">Could not sync your account.</Text>
-          <Action label="Retry" secondary onPress={() => setAttempt(attempt + 1)} />
+          <Action
+            label="Retry"
+            secondary
+            onPress={() => {
+              setStatus('loading');
+              setAttempt(attempt + 1);
+            }}
+          />
         </>
       )}
       {children}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo, type ComponentRef } from 'react';
 import { ScrollView } from 'react-native';
 import { Label, colors } from '@storybook-app/shared-ui';
 import { useMoonlit } from '../../hooks/useMoonlit';
@@ -7,7 +7,7 @@ import type { Sentence } from '../../lib/types';
 export default function Transcript() {
   const { player, settings } = useMoonlit();
   const { chapter, position } = player;
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [manual, setManual] = useState(false);
   const [height, setHeight] = useState(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -81,7 +81,7 @@ export default function Transcript() {
             }
             seek={player.seek}
             size={size}
-            positions={y.current}
+            positions={y}
           />
         );
       })}

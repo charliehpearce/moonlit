@@ -43,6 +43,10 @@ export class Session {
     this.track = selection(latest, progress[latest.id]);
   }
 
+  updateInputs(inputs: Inputs) {
+    this.inputs = inputs;
+  }
+
   subscribe = (notify: () => void) => {
     this.notify = notify;
     const interval = setInterval(() => {

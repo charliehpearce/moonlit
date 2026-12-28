@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef } from 'react';
-import { View, Animated, Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Animated, Alert, useAnimatedValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Activity,
@@ -27,7 +27,7 @@ import Account from './account';
 export default function Settings() {
   const { library, settings: s, update } = useMoonlit();
   const { top, bottom } = useSafeAreaInsets();
-  const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollY = useAnimatedValue(0);
   const [bytes, set] = useState(0);
   useEffect(() => {
     const refresh = () =>

@@ -20,7 +20,7 @@ export function usePlayback(
   const snapshot = session.snapshot();
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
-    session.inputs = { library, settings, progress, save, onSleep };
+    session.updateInputs({ library, settings, progress, save, onSleep });
   }, [session, library, settings, progress, save, onSleep]);
   useEffect(() => session.reconcile(library), [session, library, snapshot.playing]);
   useEffect(() => session.subscribe(refresh), [session]);

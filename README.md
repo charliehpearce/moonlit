@@ -10,8 +10,8 @@ five minutes. Each request verifies the Firebase ID token before accessing Redis
 
 ## Run locally
 
-Install Python 3.12+, uv, Docker Compose, Node 22+, Bun, the Firebase CLI and
-Expo Go for SDK 54. Start each terminal at the repository root.
+Install Python 3.12+, uv, Docker Compose, Node 24.3+ (24.x), Bun, the Firebase CLI and
+Expo Go for SDK 58. Start each terminal at the repository root.
 
 **Terminal 1** — start PostgreSQL, Redis and the API.
 
@@ -39,6 +39,11 @@ on the booted emulator first, then press `a`.
 ```sh
 bun start
 ```
+
+For an iOS native build, use Xcode with an iOS 16.4 or newer simulator. Run
+`cd mobile && bunx expo run:ios --device` in place of `bun start`. When upgrading
+from SDK 54, back up any native edits and run `bunx expo prebuild --clean` from
+`mobile/` first so the generated iOS app includes the scene delegate.
 
 Register a test account. Open Settings and scroll to the account section to confirm sync or sign out.
 The Firebase terminal prints password reset links. Emulator accounts disappear

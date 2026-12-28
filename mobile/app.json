@@ -7,7 +7,6 @@
     "platforms": ["ios", "android"],
     "plugins": [
       "expo-router",
-      "./plugins/withIosPodDeploymentTarget",
       ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false }],
       ["expo-notifications", { "icon": "./assets/notification.png", "color": "#2A3060" }],
       [
