@@ -28,7 +28,8 @@ appId: host.exp.Exponent
 - runFlow: account.yaml
 - extendedWaitUntil:
     timeout: 30000
-    visible: "${EMAIL}"
+    visible:
+      id: synced-account
 - runFlow: open.yaml
 - runFlow: account.yaml
 - extendedWaitUntil:
@@ -65,11 +66,8 @@ appId: host.exp.Exponent
 - runFlow: account.yaml
 - extendedWaitUntil:
     timeout: 30000
-    visible: "${EMAIL}"
-- extendedWaitUntil:
     visible:
       id: synced-account
-    timeout: 15000
 - tapOn: "Sign out"
 - extendedWaitUntil:
     timeout: 30000

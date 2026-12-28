@@ -1,9 +1,10 @@
-import { View, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
 import { Label, Action } from '@storybook-app/shared-ui';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { useLibrary } from '../hooks/useLibrary';
 import LibraryProvider from './LibraryProvider';
+import LoadingScreen from './LoadingScreen';
 export default function LibraryGate({ uid }: { uid: string }) {
   const { result, failed, retry } = useLibrary(uid);
   if (failed)
@@ -19,5 +20,5 @@ export default function LibraryGate({ uid }: { uid: string }) {
         <Action secondary label="Sign out" onPress={() => signOut(auth)} />
       </View>
     );
-  return result ? <LibraryProvider uid={uid} {...result} /> : <ActivityIndicator />;
+  return result ? <LibraryProvider uid={uid} {...result} /> : <LoadingScreen />;
 }

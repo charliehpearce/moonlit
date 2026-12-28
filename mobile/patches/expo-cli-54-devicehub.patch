@@ -1,0 +1,42 @@
+diff --git a/build/src/start/doctor/apple/SimulatorAppPrerequisite.js b/build/src/start/doctor/apple/SimulatorAppPrerequisite.js
+--- a/build/src/start/doctor/apple/SimulatorAppPrerequisite.js
++++ b/build/src/start/doctor/apple/SimulatorAppPrerequisite.js
+@@ -101,6 +101,12 @@
+         const { stdout: developerDir } = await (0, _spawnasync().default)('xcode-select', [
+             '--print-path'
+         ]);
++        // Xcode 27 ships DeviceHub alongside the Developer directory.
++        const hub = _path().default.resolve(developerDir.trim(), '../Applications/DeviceHub.app/Contents/Info.plist');
++        if (require('node:fs').existsSync(hub)) {
++            const { stdout } = await (0, _spawnasync().default)('plutil', ['-extract', 'CFBundleIdentifier', 'raw', hub]);
++            return stdout.trim();
++        }
+         const simulatorInfoPlist = _path().default.join(developerDir.trim(), 'Applications', 'Simulator.app', 'Contents', 'Info.plist');
+         const { stdout: bundleId } = await (0, _spawnasync().default)('defaults', [
+             'read',
+@@ -124,7 +130,8 @@
+             // This error may occur in CI where the users intends to install just the simulators but no Xcode.
+             throw new _Prerequisite.PrerequisiteCommandError('SIMULATOR_APP', "Can't determine id of Simulator app; the Simulator is most likely not installed on this machine. Run `sudo xcode-select -s /Applications/Xcode.app`");
+         }
+-        if (result !== 'com.apple.iphonesimulator' && result !== 'com.apple.CoreSimulator.SimulatorTrampoline') {
++        this.usesDeviceHub = result === 'com.apple.dt.Devices';
++        if (!this.usesDeviceHub && result !== 'com.apple.iphonesimulator' && result !== 'com.apple.CoreSimulator.SimulatorTrampoline') {
+             throw new _Prerequisite.PrerequisiteCommandError('SIMULATOR_APP', "Simulator is installed but is identified as '" + result + "'; don't know what that is.");
+         }
+         debug(`Simulator app id: ${result}`);
+diff --git a/build/src/start/platforms/ios/AppleDeviceManager.js b/build/src/start/platforms/ios/AppleDeviceManager.js
+--- a/build/src/start/platforms/ios/AppleDeviceManager.js
++++ b/build/src/start/platforms/ios/AppleDeviceManager.js
+@@ -267,6 +267,12 @@
+         }
+     }
+     async activateWindowAsync() {
++        const { SimulatorAppPrerequisite } = require('../../doctor/apple/SimulatorAppPrerequisite');
++        if (SimulatorAppPrerequisite.instance.usesDeviceHub) {
++            const spawnAsync = require('@expo/spawn-async');
++            await spawnAsync('open', ['devices://device/open?id=' + encodeURIComponent(this.device.udid)]);
++            return;
++        }
+         await (0, _ensureSimulatorAppRunning.ensureSimulatorAppRunningAsync)(this.device);
+         // TODO: Focus the individual window
+         await _osascript().execAsync(`tell application "Simulator" to activate`);

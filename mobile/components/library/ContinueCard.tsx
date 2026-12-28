@@ -5,7 +5,7 @@ import { Label, Circle, Meter, colors, row } from '@storybook-app/shared-ui';
 import { useMoonlit } from '../../hooks/useMoonlit';
 import Artwork from '../Artwork';
 export default function ContinueCard() {
-  const { player } = useMoonlit();
+  const { player, artwork } = useMoonlit();
   const { story, chapter, duration, position } = player;
   return (
     <View
@@ -17,7 +17,7 @@ export default function ContinueCard() {
           padding: 14,
           borderRadius: 23,
           backgroundColor: colors.card,
-          marginTop: -34,
+          marginTop: -12,
           boxShadow: '0 8px 24px ' + colors.line,
         },
       ]}
@@ -25,7 +25,8 @@ export default function ContinueCard() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={story.title}
-        onPress={() => router.push({ pathname: '/story', params: { id: story.id } })}
+        onPressIn={() => artwork.warm(story.playerImage)}
+        onPress={() => router.push('/player')}
         style={[row, { gap: 12, flex: 1 }]}
       >
         <Artwork asset={story.coverImage} height={72} width={72} radius={14} top />
@@ -46,6 +47,7 @@ export default function ContinueCard() {
       </Pressable>
       <Circle
         label="Continue listening"
+        onPressIn={() => artwork.warm(story.playerImage)}
         background={colors.ink}
         size={52}
         onPress={() => {

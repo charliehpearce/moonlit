@@ -1,11 +1,14 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { colors } from '@storybook-app/shared-ui';
-import { mediaUrl } from '../lib/api';
+import { useMoonlit } from '../hooks/useMoonlit';
+import type { ArtworkSource } from '../lib/artwork';
 type Props = {
   asset: string;
+  preview?: string;
+  settleOnEntry?: boolean;
   height: number;
   width?: number;
   radius?: number;
@@ -13,21 +16,63 @@ type Props = {
   fade?: number;
   top?: boolean;
 };
-export default function Artwork({ asset, height, width, radius, blend, fade = 60, top }: Props) {
-  const [source, set] = useState<{ uri: string; cacheKey: string }>();
+export default function Artwork({
+  asset,
+  preview,
+  settleOnEntry = false,
+  height,
+  width,
+  radius,
+  blend,
+  fade = 60,
+  top,
+}: Props) {
+  const { artwork, reducedMotion } = useMoonlit();
+  const [loaded, setLoaded] = useState<ArtworkSource>();
   const [retry, setRetry] = useState<string>();
+  const [settle] = useState(() => new Animated.Value(0));
+  const scene = !!preview;
+  const source = loaded?.cacheKey === asset ? loaded : artwork.peek(asset);
+  const cover = preview && preview !== asset ? artwork.peek(preview) : undefined;
   useEffect(() => {
     let alive = true;
-    (retry === asset ? Promise.resolve(null) : Image.getCachePathAsync(asset).catch(() => null))
-      .then((local) => (local?.startsWith('/') ? 'file://' + local : local || mediaUrl(asset)))
-      .then((uri) => {
-        if (alive) set({ uri, cacheKey: asset });
+    const pending =
+      retry === asset
+        ? artwork.resolve(asset, true)
+        : scene
+        ? artwork.scene(asset)
+        : artwork.resolve(asset);
+    pending
+      .then((source) => {
+        if (alive) setLoaded(source);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [asset, retry]);
+  }, [artwork, asset, scene, retry]);
+  useEffect(() => {
+    if (!settleOnEntry || reducedMotion) {
+      settle.setValue(1);
+      return;
+    }
+    const animation = Animated.timing(settle, {
+      toValue: 1,
+      duration: 560,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [settleOnEntry, reducedMotion, settle]);
+  const glide =
+    settleOnEntry && !reducedMotion
+      ? {
+          transform: [
+            { scale: settle.interpolate({ inputRange: [0, 1], outputRange: [1.08, 1] }) },
+          ],
+        }
+      : undefined;
   return (
     <View
       pointerEvents="none"
@@ -39,13 +84,22 @@ export default function Artwork({ asset, height, width, radius, blend, fade = 60
         backgroundColor: blend ?? colors.accent,
       }}
     >
-      <Image
-        source={source?.cacheKey === asset ? source : null}
-        onError={() => setRetry(asset)}
-        cachePolicy="memory-disk"
-        contentPosition={top ? 'top' : 'center'}
-        style={StyleSheet.absoluteFill}
-      />
+      <Animated.View style={[StyleSheet.absoluteFill, glide]}>
+        <Image
+          key={asset}
+          source={source ?? null}
+          placeholder={cover}
+          placeholderContentFit="cover"
+          transition={cover && !reducedMotion ? { duration: 240, timing: 'ease-out' } : 0}
+          onLoad={() => {
+            if (source) artwork.remember(source);
+          }}
+          onError={() => setRetry(asset)}
+          cachePolicy="memory-disk"
+          contentPosition={top ? 'top' : 'center'}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
       {blend && (
         <LinearGradient
           colors={[blend + '00', blend]}

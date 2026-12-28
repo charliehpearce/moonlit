@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -22,7 +22,7 @@ const messages: Record<string, string> = {
 };
 
 export default function Account() {
-  const [user, setUser] = useState<User | null>();
+  const [user, setUser] = useState<User | null>(auth.currentUser);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [register, setRegister] = useState(false);
@@ -62,7 +62,18 @@ export default function Account() {
     }
   }
 
-  if (user === undefined) return <ActivityIndicator />;
+  if (user) {
+    return (
+      <AccountStatus key={user.uid} user={user}>
+        {!!error && (
+          <Text accessibilityRole="alert" className="text-danger">
+            {error}
+          </Text>
+        )}
+        <Action label={busy ? 'Please wait…' : 'Sign out'} onPress={() => submit()} disabled={busy} />
+      </AccountStatus>
+    );
+  }
 
   return (
     <ScrollView
@@ -73,32 +84,26 @@ export default function Account() {
       <View className="w-full max-w-md self-center gap-4">
         <Text className="text-sm font-bold uppercase tracking-widest text-accent">Moonlit</Text>
         <Text className="mb-3 text-4xl font-bold text-ink">
-          {user ? 'Your account' : register ? 'Create an account' : 'Welcome back'}
+          {register ? 'Create an account' : 'Welcome back'}
         </Text>
-        {user ? (
-          <AccountStatus key={user.uid} user={user} />
-        ) : (
-          <>
-            <Field
-              testID="email"
-              label="Email"
-              keyboardType="email-address"
-              autoComplete={local ? 'off' : 'email'}
-              value={email}
-              onChangeText={setEmail}
-              editable={!busy}
-            />
-            <Field
-              testID="password"
-              label="Password"
-              secureTextEntry
-              autoComplete={local ? 'off' : register ? 'new-password' : 'current-password'}
-              value={password}
-              onChangeText={setPassword}
-              editable={!busy}
-            />
-          </>
-        )}
+        <Field
+          testID="email"
+          label="Email"
+          keyboardType="email-address"
+          autoComplete={local ? 'off' : 'email'}
+          value={email}
+          onChangeText={setEmail}
+          editable={!busy}
+        />
+        <Field
+          testID="password"
+          label="Password"
+          secureTextEntry
+          autoComplete={local ? 'off' : register ? 'new-password' : 'current-password'}
+          value={password}
+          onChangeText={setPassword}
+          editable={!busy}
+        />
         {!!error && (
           <Text accessibilityRole="alert" className="text-danger">
             {error}
@@ -106,35 +111,31 @@ export default function Account() {
         )}
         {!!notice && <Text className="text-ink">{notice}</Text>}
         <Action
-          label={
-            busy ? 'Please wait…' : user ? 'Sign out' : register ? 'Create account' : 'Sign in'
-          }
+          label={busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
           onPress={() => submit()}
           disabled={busy}
         />
-        {!user && (
-          <View>
+        <View>
+          <Action
+            secondary
+            disabled={busy}
+            label={register ? 'Back to sign in' : 'Register'}
+            onPress={() => {
+              setRegister(!register);
+              setPassword('');
+              setError('');
+              setNotice('');
+            }}
+          />
+          {!register && (
             <Action
               secondary
+              label="Forgot password?"
               disabled={busy}
-              label={register ? 'Back to sign in' : 'Register'}
-              onPress={() => {
-                setRegister(!register);
-                setPassword('');
-                setError('');
-                setNotice('');
-              }}
+              onPress={() => submit(true)}
             />
-            {!register && (
-              <Action
-                secondary
-                label="Forgot password?"
-                disabled={busy}
-                onPress={() => submit(true)}
-              />
-            )}
-          </View>
-        )}
+          )}
+        </View>
         {local && <Text className="text-center text-xs text-muted">Local test accounts only</Text>}
       </View>
     </ScrollView>

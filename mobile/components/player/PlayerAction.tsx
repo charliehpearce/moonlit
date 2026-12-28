@@ -2,14 +2,16 @@ import { Pressable, type ViewProps } from 'react-native';
 import { Label, colors, center } from '@storybook-app/shared-ui';
 type Props = {
   label: string;
+  onPressIn?: () => void;
   onPress: () => void;
   highlight?: boolean;
   children: ViewProps['children'];
 };
-export default function PlayerAction({ label, onPress, children, highlight }: Props) {
+export default function PlayerAction({ label, onPressIn, onPress, children, highlight }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
+      onPressIn={onPressIn}
       onPress={onPress}
       style={[
         center,

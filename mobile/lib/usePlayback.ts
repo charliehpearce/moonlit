@@ -12,7 +12,11 @@ export function usePlayback(
   save: (p: Progress) => void,
   onSleep: () => void
 ) {
-  const [session] = useState(() => new Session({ library, settings, progress, save, onSleep }));
+  const inputs = { library, settings, progress, save, onSleep };
+  const [session, setSession] = useState(() => new Session(inputs));
+  // Fast Refresh can retain an instance of the previous Session class.
+  // Replace it before publishing a snapshot with outdated player controls.
+  if (!(session instanceof Session)) setSession(new Session(inputs));
   const snapshot = session.snapshot();
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Text, ActivityIndicator } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Text, View } from 'react-native';
 import type { User } from 'firebase/auth';
 import { Action } from '@storybook-app/shared-ui';
 import { syncAccount } from '../lib/account';
-export default function AccountStatus({ user }: { user: User }) {
+export default function AccountStatus({ user, children }: { user: User; children: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
@@ -29,18 +29,15 @@ export default function AccountStatus({ user }: { user: User }) {
     };
   }, [user, attempt]);
 
-  if (status === 'loading') return <ActivityIndicator />;
-  if (status === 'failed') {
-    return (
-      <>
-        <Text className="text-danger">Could not sync your account.</Text>
-        <Action label="Retry" secondary onPress={() => setAttempt(attempt + 1)} />
-      </>
-    );
-  }
   return (
-    <Text testID="synced-account" className="text-base text-ink">
-      {user.email}
-    </Text>
+    <View testID={status === 'ready' ? 'synced-account' : undefined} style={{ marginTop: 21, gap: 8 }}>
+      {status === 'failed' && (
+        <>
+          <Text className="text-danger">Could not sync your account.</Text>
+          <Action label="Retry" secondary onPress={() => setAttempt(attempt + 1)} />
+        </>
+      )}
+      {children}
+    </View>
   );
 }

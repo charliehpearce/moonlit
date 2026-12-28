@@ -7,12 +7,13 @@ import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@storybook-app/shared-ui';
 import { auth } from '../lib/firebase';
 import Account from '../components/screens/account';
 import LibraryGate from '../components/LibraryGate';
+import LoadingScreen from '../components/LoadingScreen';
 
 export default function Layout() {
   const [ready, error] = useFonts({
@@ -28,7 +29,7 @@ export default function Layout() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper, justifyContent: 'center' }}>
       {!ready || uid === undefined ? (
-        <ActivityIndicator />
+        <LoadingScreen />
       ) : uid ? (
         <LibraryGate key={uid} uid={uid} />
       ) : (

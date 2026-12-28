@@ -1,6 +1,5 @@
 import { chapterStatus } from '../../lib/chapters';
-import { useState } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, Bookmark, Check, List, Headphones } from 'lucide-react-native';
@@ -14,16 +13,15 @@ import ChapterRow from '../library/ChapterRow';
 
 export default function StoryDetails() {
   const { id, from } = useLocalSearchParams();
-  const { library, player, progress, save } = useMoonlit();
+  const { library, artwork, player, progress, save } = useMoonlit();
   const { top, bottom } = useSafeAreaInsets();
-  const [expanded, set] = useState(false);
   const story = library.stories.find((s) => s.id === id) ?? player.story;
   const record = progress[story.id];
   const { heard, next, resume } = chapterStatus(story, record);
   function listen(chapter?: Chapter) {
     player.play(story, chapter ?? (resume ? undefined : next ?? story.chapters[0]));
-    if (from === 'player') router.dismissTo('/player');
-    else router.push('/player');
+    if (from === 'player') router.back();
+    else router.replace({ pathname: '/player', params: { from: 'story' } });
   }
   function bookmark() {
     save({
@@ -47,7 +45,15 @@ export default function StoryDetails() {
       style={{ backgroundColor: colors.accent }}
       contentContainerStyle={{ paddingBottom: bottom + 20 }}
     >
-      <Artwork asset={story.heroImage} height={550} blend={colors.accent} fade={180} top />
+      <Artwork
+        asset={story.heroImage}
+        settleOnEntry={from !== 'player'}
+        preview={from === 'player' ? story.playerImage : story.coverImage}
+        height={550}
+        blend={colors.accent}
+        fade={180}
+        top
+      />
       <View style={[between, { position: 'absolute', top: top + 4, left: 20, right: 20 }]}>
         <Back dark />
         <Circle
@@ -67,7 +73,13 @@ export default function StoryDetails() {
           <Label face="title" color={colors.cream} size={32} style={{ flex: 1, lineHeight: 36 }}>
             {story.title}
           </Label>
-          <Circle label="Listen" size={70} background={colors.night} onPress={() => listen()}>
+          <Circle
+            label="Listen"
+            onPressIn={() => artwork.warm(story.playerImage)}
+            size={70}
+            background={colors.night}
+            onPress={() => listen()}
+          >
             <Headphones color={colors.cream} />
           </Circle>
         </View>
@@ -113,24 +125,9 @@ export default function StoryDetails() {
             </View>
           ))}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          onPress={() => set(!expanded)}
-          style={{ marginTop: 14 }}
-        >
-          <Label
-            numberOfLines={expanded ? undefined : 3}
-            color={colors.pale}
-            size={15}
-            style={{ lineHeight: 23 }}
-          >
-            {story.blurb}
-          </Label>
-          <Label color={colors.cream} style={{ textDecorationLine: 'underline' }}>
-            {expanded ? 'see less' : 'see more'}
-          </Label>
-        </Pressable>
+        <Label color={colors.pale} size={15} style={{ marginTop: 14, lineHeight: 23 }}>
+          {story.blurb}
+        </Label>
         <Label
           face="title"
           size={22}

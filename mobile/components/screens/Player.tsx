@@ -1,5 +1,5 @@
 import { View, ScrollView, useWindowDimensions } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AudioLines, BookOpen, List, Moon, SkipBack, SkipForward } from 'lucide-react-native';
 import { Label, colors, between, row, Circle } from '@storybook-app/shared-ui';
@@ -12,9 +12,10 @@ import PlayToggle from '../player/PlayToggle';
 import Scrubber from '../player/Scrubber';
 import Skip from '../player/Skip';
 export default function Player() {
+  const { from } = useLocalSearchParams();
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const { player, library, settings, update } = useMoonlit();
+  const { player, artwork, library, settings, update } = useMoonlit();
   const { chapter, story } = player;
   return (
     <ScrollView
@@ -23,6 +24,8 @@ export default function Player() {
     >
       <Artwork
         asset={story.playerImage}
+        settleOnEntry={from !== 'story'}
+        preview={from === 'story' ? story.heroImage : story.coverImage}
         height={Math.min(400, height * 0.46)}
         blend={colors.player}
         fade={42}
@@ -100,6 +103,7 @@ export default function Player() {
         </PlayerAction>
         <PlayerAction
           label="Chapters"
+          onPressIn={() => artwork.warm(story.heroImage)}
           onPress={() =>
             router.push({ pathname: '/story', params: { id: story.id, from: 'player' } })
           }

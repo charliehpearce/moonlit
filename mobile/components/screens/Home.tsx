@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { SlidersHorizontal } from 'lucide-react-native';
 import { Label, Circle, colors } from '@storybook-app/shared-ui';
@@ -11,21 +11,20 @@ import ShelfCard from '../library/ShelfCard';
 export default function Home() {
   const { library, player } = useMoonlit();
   const { top, bottom } = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const artworkHeight = Math.max(300, Math.min(width * 0.75, 350));
   const shelf = library.stories.filter((story) => story.id !== player.story.id);
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingBottom: bottom + 20 }}
     >
-      <Artwork asset={library.homeImage} height={300} blend={colors.paper} fade={44} />
+      <Artwork asset={library.homeImage} height={artworkHeight} blend={colors.paper} fade={24} />
       <View
-        style={{ position: 'absolute', top: top + 8, left: 24, right: 20, flexDirection: 'row' }}
+        style={{ position: 'absolute', top: top + 16, left: 20, right: 20, flexDirection: 'row' }}
       >
-        <View style={{ flex: 1, gap: 6 }}>
-          <Label caps size={13}>
-            Goodnight, love
-          </Label>
-          <Label face="title" size={30} style={{ lineHeight: 34, maxWidth: 266 }}>
+        <View style={{ flex: 1, paddingTop: 12 }}>
+          <Label face="title" size={Math.min(30, width * 0.078)} style={{ lineHeight: 35, maxWidth: 238 }}>
             Stories in a voice you know.
           </Label>
         </View>

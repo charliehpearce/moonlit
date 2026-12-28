@@ -204,6 +204,7 @@ export class Session {
   };
 
   resume = () => {
+    if (!this.inputs.progress[this.track.story.id]?.updatedAt) this.persist();
     if (this.track.position >= this.track.duration) this.track.position = 0;
     void this.start();
   };

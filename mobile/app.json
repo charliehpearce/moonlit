@@ -2,18 +2,34 @@
   "expo": {
     "name": "Moonlit",
     "slug": "storybook",
+    "icon": "./assets/icon.png",
     "scheme": "storybook",
     "platforms": ["ios", "android"],
     "plugins": [
       "expo-router",
+      "./plugins/withIosPodDeploymentTarget",
       ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false }],
-      "expo-notifications"
+      ["expo-notifications", { "icon": "./assets/notification.png", "color": "#2A3060" }],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#12152E",
+          "image": "./assets/splash.png",
+          "imageWidth": 176,
+          "resizeMode": "contain"
+        }
+      ]
     ],
     "ios": {
       "bundleIdentifier": "com.opal.moonlit",
       "infoPlist": { "UIBackgroundModes": ["audio"] }
     },
     "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#252852",
+        "foregroundImage": "./assets/adaptive.png",
+        "monochromeImage": "./assets/monochrome.png"
+      },
       "package": "com.opal.moonlit",
       "blockedPermissions": ["android.permission.RECORD_AUDIO"],
       "permissions": [

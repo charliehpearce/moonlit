@@ -398,3 +398,11 @@ test('catalog revalidation leaves an active stream alone', async () => {
   expect(session.snapshot().story).toBe(stories[0]);
   expect(session.snapshot().playing).toBe(true);
 });
+
+test('first Play marks a bookmarked story as started even without narration', () => {
+  session.inputs.progress.fox.updatedAt = '';
+  stories[0].chapters[0].audioUrl = null;
+  session.toggle();
+  expect(saved.at(-1).updatedAt).toBeTruthy();
+  expect(saved.at(-1).saved).toBe(true);
+});

@@ -1,4 +1,5 @@
-import { View, Switch, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Label, row, colors, center } from '@storybook-app/shared-ui';
 type Props = {
@@ -34,13 +35,7 @@ export default function SettingRow({ icon: Icon, label, value, onPress, last }: 
       </View>
       <Label style={{ flex: 1 }}>{label}</Label>
       {toggle ? (
-        <Switch
-          accessible={false}
-          pointerEvents="none"
-          value={value}
-          trackColor={{ true: colors.ink, false: colors.line }}
-          thumbColor={colors.cream}
-        />
+        <Toggle checked={value} />
       ) : (
         <View style={[row, { gap: 4 }]}>
           <Label color={colors.muted}>{value}</Label>
@@ -48,5 +43,26 @@ export default function SettingRow({ icon: Icon, label, value, onPress, last }: 
         </View>
       )}
     </Pressable>
+  );
+}
+
+function Toggle({ checked }: { checked: boolean }) {
+  const thumb = useAnimatedStyle(() => ({
+    transform: [{ translateX: withTiming(checked ? 20 : 0, { duration: 160 }) }],
+  }));
+  return (
+    <View
+      style={{
+        width: 50,
+        height: 30,
+        borderRadius: 15,
+        padding: 3,
+        backgroundColor: checked ? colors.ink : colors.muted,
+      }}
+    >
+      <Animated.View
+        style={[{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.cream }, thumb]}
+      />
+    </View>
   );
 }

@@ -1,5 +1,8 @@
+import { mediaUrl } from '../lib/api';
+import { ArtworkCache } from '../lib/artwork';
+import { useMotion } from '../hooks/useMotion';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { scheduleNudge } from '../lib/nudge';
 import { Stack, router, usePathname } from 'expo-router';
 import { colors } from '@storybook-app/shared-ui';
@@ -18,6 +21,8 @@ export default function LibraryProvider({
   dirty: boolean;
   uid: string;
 }) {
+  const [artwork] = useState(() => new ArtworkCache(mediaUrl));
+  const motion = useMotion();
   const path = usePathname();
   const listener = useListener(uid, state, dirty);
   useEffect(() => {
@@ -30,14 +35,47 @@ export default function LibraryProvider({
     router.replace('/goodnight')
   );
   return (
-    <Moonlit.Provider value={{ ...listener, library, player }}>
+    <Moonlit.Provider
+      value={{ ...listener, library, player, artwork, reducedMotion: motion.reduced }}
+    >
       <StatusBar style={path === '/story' || path === '/goodnight' ? 'light' : 'dark'} />
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
+        screenOptions={{
+          headerShown: false,
+          animation: motion.slide,
+          contentStyle: { backgroundColor: colors.paper },
+        }}
       >
         <Stack.Screen name="index" />
-        <Stack.Screen name="story" />
-        <Stack.Screen name="goodnight" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen
+          name="story"
+          options={({ route }) => ({
+            ...motion.scene(route.params),
+            contentStyle: { backgroundColor: colors.accent },
+          })}
+        />
+        <Stack.Screen
+          name="player"
+          options={({ route }) => ({
+            ...motion.scene(route.params),
+            contentStyle: { backgroundColor: colors.player },
+          })}
+        />
+        <Stack.Screen
+          name="read"
+          options={{
+            ...motion.read,
+            contentStyle: { backgroundColor: colors.reading },
+          }}
+        />
+        <Stack.Screen
+          name="goodnight"
+          options={{
+            gestureEnabled: false,
+            ...motion.goodnight,
+            contentStyle: { backgroundColor: colors.night },
+          }}
+        />
       </Stack>
     </Moonlit.Provider>
   );

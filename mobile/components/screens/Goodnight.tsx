@@ -21,7 +21,7 @@ export default function Goodnight() {
         accessibilityRole="button"
         onPress={() => {
           player.resume();
-          router.replace('/player');
+          router.dismissTo('/player');
         }}
         style={{
           position: 'absolute',

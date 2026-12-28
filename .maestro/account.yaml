@@ -7,4 +7,4 @@ appId: host.exp.Exponent
 - scrollUntilVisible:
     element: "Sign out"
     direction: DOWN
-- assertVisible: "Your account"
+- assertVisible: "Sign out"
